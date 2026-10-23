@@ -1,0 +1,27 @@
+# Normalise line endings for text files
+* text=auto
+
+# Unity text assets
+*.cs      text diff=csharp
+*.shader  text
+*.unity   text
+*.prefab  text
+*.asset   text
+*.mat     text
+*.meta    text
+*.json    text
+
+# Binary files (never touch line endings)
+*.so      binary
+*.dylib   binary
+*.dll     binary
+*.aar     binary
+*.bytes   binary
+*.tgz     binary
+*.gz      binary
+*.png     binary
+*.jpg     binary
+*.otf     binary
+*.ttf     binary
+*.exr     binary
+*.fbx     binary
