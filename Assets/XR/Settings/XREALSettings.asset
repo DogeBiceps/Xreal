@@ -16,10 +16,10 @@ MonoBehaviour:
   InitialTrackingType: 0
   InitialInputSource: 1
   VirtualController: {fileID: 0}
-  SupportMultiResume: 1
+  SupportMultiResume: 0
   AddtionalPermissions:
-  - android.permission.CAMERA
-  - android.permission.RECORD_AUDIO
+  - CAMERA
+  - RECORD_AUDIO
   EnableAutoLogcat: 0
   EnableNativeSessionManager: 0
   SupportDevices: 0100000002000000i
