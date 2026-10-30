@@ -60,6 +60,9 @@ public class EyeHandTracker : MonoBehaviour
 
     // ---------- Public state (main thread) ----------
 
+    /// <summary>True while hand tracking is running (MediaPipe started and this component enabled).</summary>
+    public bool IsRunning => landmarker != null && isActiveAndEnabled;
+
     /// <summary>True while at least one hand is tracked.</summary>
     public bool HandDetected { get; private set; }
     /// <summary>True while the first hand is pinching.</summary>

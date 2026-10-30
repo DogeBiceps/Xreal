@@ -353,6 +353,127 @@ MonoBehaviour:
   verticalFovOverride: 0
   pinchSource: {fileID: 170754126}
   cyclePlacementOnPinch: 0
+  useGlassesButton: 1
+  glassesKey: 1
+  glassesClick: 2
+  useSpaceModeButton: 1
+  logGlassesButtons: 1
+--- !u!1 &218031759
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 218031760}
+  - component: {fileID: 218031763}
+  - component: {fileID: 218031762}
+  - component: {fileID: 218031761}
+  m_Layer: 0
+  m_Name: Heracles Systems
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &218031760
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 218031759}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 797.5129, y: -0.00002, z: 4006.3538}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &218031761
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 218031759}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e90948b936cc874a9cf15b757b87855, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeraclesBluetooth
+  deviceName: HC-06
+  deviceAddress: 
+  retrySeconds: 3
+  maxCommandAgeSeconds: 5
+  voice: {fileID: 0}
+  mappings:
+  - word: up
+    command: 83
+  - word: sit
+    command: 68
+  - word: down
+    command: 68
+--- !u!114 &218031762
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 218031759}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4cc277b498e84841963e84928712d16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::XrealHud
+  distance: 2
+  margin: 0.06
+  verticalFovOverride: 0
+  iconSize: 64
+  fontSize: 34
+  onColor: {r: 1, g: 1, b: 1, a: 1}
+  offColor: {r: 1, g: 0.35, b: 0.35, a: 0.75}
+  dimColor: {r: 1, g: 1, b: 1, a: 0.45}
+  goodColor: {r: 0.3, g: 1, b: 0.45, a: 1}
+  warnColor: {r: 1, g: 0.85, b: 0.25, a: 1}
+  badColor: {r: 1, g: 0.3, b: 0.3, a: 1}
+  voice: {fileID: 0}
+  robot: {fileID: 0}
+  hands: {fileID: 0}
+--- !u!114 &218031763
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 218031759}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec739bf0e25348d49878ec15fb0dd3b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VoiceCommands
+  commands:
+  - up
+  - sit
+  - down
+  language: en-US
+  preferOnDevice: 1
+  usePartialResults: 1
+  indicator: {fileID: 0}
+  indicatorOffset: {x: 0, y: -0.35, z: 2}
+  idleColor: {r: 1, g: 1, b: 1, a: 0.35}
+  hitColor: {r: 0.2, g: 1, b: 0.4, a: 1}
+  holdSeconds: 0.5
+  fadeSeconds: 1
+  showDebug: 1
+  onUp:
+    m_PersistentCalls:
+      m_Calls: []
+  onDown:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &233493821
 GameObject:
   m_ObjectHideFlags: 0
@@ -566,6 +687,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 815574830071017396, guid: 779fa6087d61b4c4abc175a2d5d948f5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2896002321091723046, guid: 779fa6087d61b4c4abc175a2d5d948f5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3282163454440828667, guid: 779fa6087d61b4c4abc175a2d5d948f5, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -609,6 +738,14 @@ PrefabInstance:
     - target: {fileID: 4199889769274821528, guid: 779fa6087d61b4c4abc175a2d5d948f5, type: 3}
       propertyPath: m_Name
       value: XR Interaction Setup
+      objectReference: {fileID: 0}
+    - target: {fileID: 5734147535154271474, guid: 779fa6087d61b4c4abc175a2d5d948f5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6088157807274891570, guid: 779fa6087d61b4c4abc175a2d5d948f5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -678,3 +815,4 @@ SceneRoots:
   - {fileID: 705507995}
   - {fileID: 1511841562}
   - {fileID: 1543881888}
+  - {fileID: 218031760}

@@ -6,7 +6,9 @@ AAU Medialogy semester project: an AR interface on XREAL glasses for commanding 
 
 - **EyeFeed scene** (`Assets/Scenes/EyeFeed.unity`): shows the XREAL Eye camera feed head-locked in front of the user.
 - **Hand tracking**: MediaPipe Hand Landmarker runs on the Eye camera frames (CPU, live-stream mode). It draws 21 landmarks over the feed and detects pinch gestures.
-- **Voice commands**: Android's built-in speech recognizer (on-device when available) listens for "up" / "down" and flashes a head-locked indicator. Commands don't control anything yet.
+- **Voice commands**: Android's built-in speech recognizer (on-device when available) listens for "up" / "sit" / "down" and flashes a head-locked indicator.
+- **Heracles (robot dog) over Bluetooth**: "up" makes Heracles stand (`<S>`), "sit" / "down" makes it sit (`<D>`). The phone / Beam Pro connects to Heracles' HC-06 module; pair it once in Android's Bluetooth settings (PIN usually 1234). The connection state is shown under the voice indicator.
+- **HUD** (`XrealHud`): icons on the left for app sound, microphone and hand gestures (white = on, red with a slash = off). At the top centre: Heracles' battery percent, the Bluetooth connection and what Heracles is doing (sits / stands up / stands / sits down). Heracles measures its battery on A8 and sends `<B:72>` / `<A:STANDING>` frames back every 3 s (see HeraclesBrain/CLAUDE.md).
 
 ## Key scripts
 
@@ -15,8 +17,11 @@ AAU Medialogy semester project: an AR interface on XREAL glasses for commanding 
 | `Assets/Scripts/EyeCameraFeed.cs` | Starts the XREAL Eye RGB camera and displays its YUV frames on a RawImage |
 | `Assets/Scripts/EyeHandTracker.cs` | Converts frames to RGB, runs MediaPipe hand landmarks, exposes `Landmarks`, `IsPinching`, `onPinchStart` / `onPinchEnd` |
 | `Assets/Resources/EyeYuvToRgb.shader` | GPU YUV → RGB conversion for MediaPipe input |
-| `Assets/Scripts/VoiceCommands.cs` | Listens for "up" / "down" and shows an indicator; exposes `onUp` / `onDown` / `OnCommand`. Created automatically if not in the scene; press U / D to test in the Editor |
-| `Assets/Scripts/Editor/VoiceCommandsAndroidManifest.cs` | Adds `RECORD_AUDIO` and the speech-service `<queries>` entry to the Android manifest at build time |
+| `Assets/Scripts/VoiceCommands.cs` | Listens for "up" / "sit" / "down" and shows an indicator; exposes `onUp` / `onDown` / `OnCommand`. Created automatically if not in the scene; press U / S / D to test in the Editor |
+| `Assets/Scripts/HeraclesBluetooth.cs` | Connects to Heracles' HC-06 (by name, default "HC-06"), maps voice words to `<S>` / `<D>`, reconnects by itself. Exposes `StandUp()` / `SitDown()` for UI buttons |
+| `Assets/Scripts/XrealHud.cs` | Head-locked HUD: status icons on the left, robot battery / connection / activity at the top centre. Created automatically if not in the scene |
+| `Assets/Scripts/HudIcons.cs` | Draws the HUD icons (speaker, mic, hand, battery) in code at startup, so no image assets are needed |
+| `Assets/Scripts/Editor/VoiceCommandsAndroidManifest.cs` | Adds `RECORD_AUDIO`, `BLUETOOTH_CONNECT` and the speech-service `<queries>` entry to the Android manifest at build time |
 
 ## Setup
 

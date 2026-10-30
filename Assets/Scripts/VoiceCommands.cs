@@ -12,20 +12,21 @@ using UnityEngine.InputSystem;
 #endif
 
 /// <summary>
-/// Listens for the voice commands "up" and "down" with Android's built-in speech recognizer
+/// Listens for the voice commands ("up", "sit", "down") with Android's built-in speech recognizer
 /// (on-device when the phone supports it) and flashes a head-locked indicator when one is heard.
+/// HeraclesBluetooth listens to OnCommand and makes the robot stand / sit.
 ///
 /// Nothing needs to be set up in the scene: if no VoiceCommands exists, one is created at startup,
 /// and the indicator text is created in front of the Main Camera. Add the component yourself to
 /// change its settings or to hook the onUp / onDown events.
 ///
-/// In the Editor there is no Android recognizer; press U / D on the keyboard to test the indicator.
+/// In the Editor there is no Android recognizer; press U / S / D on the keyboard for up / sit / down.
 /// </summary>
 public class VoiceCommands : MonoBehaviour
 {
     [Header("Recognition")]
     [Tooltip("Words that count as commands. The first word heard that is in this list is used.")]
-    [SerializeField] private string[] commands = { "up", "down" };
+    [SerializeField] private string[] commands = { "up", "sit", "down" };
 
     [Tooltip("Recognition language (BCP-47)")]
     [SerializeField] private string language = "en-US";
@@ -58,6 +59,12 @@ public class VoiceCommands : MonoBehaviour
     /// <summary>Last command heard, and when (Time.time).</summary>
     public string LastCommand { get; private set; }
     public float LastCommandTime { get; private set; } = -1f;
+
+    /// <summary>Extra line shown under the indicator, e.g. the robot connection ("Heracles: connected").</summary>
+    public string StatusLine { get; set; }
+
+    /// <summary>True while the speech recognizer is running (mic on). False in the Editor and after a fatal error.</summary>
+    public bool IsListening { get; private set; }
 
     private readonly ConcurrentQueue<Action> mainThread = new ConcurrentQueue<Action>();
     private string idleText = "listening…";
@@ -133,7 +140,11 @@ public class VoiceCommands : MonoBehaviour
         {
             var callbacks = new PermissionCallbacks();
             callbacks.PermissionGranted += _ => mainThread.Enqueue(StartRecognizer);
-            callbacks.PermissionDenied += _ => mainThread.Enqueue(() => SetIdle("mic permission denied"));
+            callbacks.PermissionDenied += _ => mainThread.Enqueue(() =>
+            {
+                IsListening = false;
+                SetIdle("mic permission denied");
+            });
             Permission.RequestUserPermission(Permission.Microphone, callbacks);
         }
 #else
@@ -188,6 +199,7 @@ public class VoiceCommands : MonoBehaviour
         if (kb != null)
         {
             if (kb.uKey.wasPressedThisFrame) Fire("up");
+            if (kb.sKey.wasPressedThisFrame) Fire("sit");
             if (kb.dKey.wasPressedThisFrame) Fire("down");
         }
 #endif
@@ -205,6 +217,7 @@ public class VoiceCommands : MonoBehaviour
         else indicator.color = idleColor;
 
         string text = flashing ? flashText : idleText;
+        if (!string.IsNullOrEmpty(StatusLine)) text += "\n<size=50%>" + StatusLine + "</size>";
         if (showDebug) text += "\n<size=40%><alpha=#FF>" + DebugLine() + "</size>";
         if (indicator.text != text) indicator.text = text;
     }
@@ -233,7 +246,10 @@ public class VoiceCommands : MonoBehaviour
         LastCommandTime = Time.time;
         Debug.Log($"[VoiceCommands] Command: {command}");
 
-        flashText = command == "up" ? "▲ UP" : command == "down" ? "▼ DOWN" : command.ToUpperInvariant();
+        flashText = command == "up" ? "▲ UP"
+            : command == "down" ? "▼ DOWN"
+            : command == "sit" ? "▼ SIT"
+            : command.ToUpperInvariant();
         flashStart = Time.time;
 
         if (command == "up") onUp.Invoke();
@@ -343,7 +359,11 @@ public class VoiceCommands : MonoBehaviour
 
                 if (recognizer == null)
                 {
-                    mainThread.Enqueue(() => SetIdle("no speech recognizer on this phone"));
+                    mainThread.Enqueue(() =>
+                    {
+                        IsListening = false;
+                        SetIdle("no speech recognizer on this phone");
+                    });
                     Debug.LogError("[VoiceCommands] No speech recognition service available.");
                     return;
                 }
@@ -434,6 +454,7 @@ public class VoiceCommands : MonoBehaviour
         errorStreak = 0;
         if (serviceIndex > services.Count)
         {
+            IsListening = false;
             SetIdle("no working speech recognizer");
             Debug.LogError("[VoiceCommands] Tried every recognizer; none worked. See the errors above.");
             return;
@@ -470,6 +491,7 @@ public class VoiceCommands : MonoBehaviour
                 ScheduleRestart(0.1f);
                 break;
             case 9: // ERROR_INSUFFICIENT_PERMISSIONS
+                IsListening = false;
                 SetIdle("mic permission missing");
                 Debug.LogError("[VoiceCommands] Missing RECORD_AUDIO permission.");
                 break;
@@ -518,6 +540,7 @@ public class VoiceCommands : MonoBehaviour
         if (paused)
         {
             restartAt = -1f;
+            IsListening = false; // set again by onReadyForSpeech after the restart
             RunOnUi(() => recognizer?.Call("cancel"));
         }
         else
@@ -571,6 +594,7 @@ public class VoiceCommands : MonoBehaviour
                     owner.mainThread.Enqueue(() =>
                     {
                         owner.readyDeadline = -1f;
+                        owner.IsListening = true;
                         owner.SetIdle("listening…");
                     });
                     return null;
