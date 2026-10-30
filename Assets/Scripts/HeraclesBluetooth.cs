@@ -1,0 +1,421 @@
+using System;
+using System.Collections;
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using System.Threading;
+using UnityEngine;
+#if UNITY_ANDROID
+using UnityEngine.Android;
+#endif
+using Debug = UnityEngine.Debug;
+
+/// <summary>
+/// Sends voice commands to Heracles (the robot dog) over Bluetooth.
+///
+/// Heracles has an HC-06 module (classic Bluetooth, serial port profile) and understands framed
+/// one-character commands: "&lt;S&gt;" = stand up, "&lt;D&gt;" = sit / lay down.
+/// The phone / Beam Pro that runs this app connects to the HC-06; the glasses only show the status.
+///
+/// Pair the HC-06 once in Android's Bluetooth settings (PIN is usually 1234) before starting the app.
+/// The app then connects by name, reconnects by itself if the link drops, and shows the state
+/// under the voice indicator ("Heracles: connected").
+///
+/// Created automatically if not in the scene, like VoiceCommands. In the Editor nothing is sent;
+/// commands are only logged.
+/// </summary>
+public class HeraclesBluetooth : MonoBehaviour
+{
+    /// <summary>The character sent inside the frame.</summary>
+    public enum Command { Stand = 'S', Sit = 'D' }
+
+    [Serializable]
+    public class VoiceMapping
+    {
+        public string word;
+        public Command command;
+
+        public VoiceMapping(string word, Command command)
+        {
+            this.word = word;
+            this.command = command;
+        }
+    }
+
+    [Header("Connection")]
+    [Tooltip("Bluetooth name of Heracles' module, as shown in the phone's Bluetooth settings")]
+    [SerializeField] private string deviceName = "HC-06";
+
+    [Tooltip("Optional MAC address (e.g. 98:D3:31:F5:12:34). Used instead of the name when set.")]
+    [SerializeField] private string deviceAddress = "";
+
+    [Tooltip("Seconds between connection attempts while Heracles can't be reached")]
+    [SerializeField] private float retrySeconds = 3f;
+
+    [Tooltip("Commands that couldn't be sent within this time are dropped instead of sent late")]
+    [SerializeField] private float maxCommandAgeSeconds = 5f;
+
+    [Header("Voice")]
+    [Tooltip("Defaults to the VoiceCommands in the scene")]
+    [SerializeField] private VoiceCommands voice;
+
+    [Tooltip("Which spoken word triggers which trick. The words must also be in VoiceCommands' command list.")]
+    [SerializeField] private VoiceMapping[] mappings =
+    {
+        new VoiceMapping("up", Command.Stand),
+        new VoiceMapping("sit", Command.Sit),
+        new VoiceMapping("down", Command.Sit),
+    };
+
+    /// <summary>True while a Bluetooth link to Heracles is open.</summary>
+    public bool IsConnected => connected;
+
+    /// <summary>Short connection state, e.g. "connected" or "'HC-06' not paired".</summary>
+    public string Status => status;
+
+    private volatile bool connected;
+    private volatile string status = "starting…";
+    private volatile bool running;
+
+    private readonly ConcurrentQueue<(char cmd, long time)> queue = new ConcurrentQueue<(char, long)>();
+    private readonly AutoResetEvent wake = new AutoResetEvent(false);
+    private readonly Stopwatch clock = Stopwatch.StartNew();
+
+    // ---------------------------------------------------------------- setup
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void Bootstrap()
+    {
+        if (FindAnyObjectByType<HeraclesBluetooth>() != null) return;
+        Debug.Log("[Heracles] No HeraclesBluetooth in the scene; creating one.");
+        new GameObject("HeraclesBluetooth").AddComponent<HeraclesBluetooth>();
+    }
+
+    private IEnumerator Start()
+    {
+        if (voice == null) voice = FindAnyObjectByType<VoiceCommands>();
+        if (voice != null) voice.OnCommand += OnVoiceCommand;
+        else Debug.LogWarning("[Heracles] No VoiceCommands found; only Send() / StandUp() / SitDown() will work.");
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+        const string permission = "android.permission.BLUETOOTH_CONNECT";
+        if (!Permission.HasUserAuthorizedPermission(permission))
+        {
+            // VoiceCommands asks for the microphone at the same time, and Android shows one
+            // permission dialog at a time. Wait until that dialog is gone before asking.
+            SetStatus("waiting for permission…");
+            yield return new WaitForSecondsRealtime(1f);
+            yield return new WaitUntil(() => Application.isFocused);
+
+            bool answered = false, granted = false;
+            var callbacks = new PermissionCallbacks();
+            callbacks.PermissionGranted += _ => { granted = true; answered = true; };
+            callbacks.PermissionDenied += _ => answered = true;
+            Permission.RequestUserPermission(permission, callbacks);
+            yield return new WaitUntil(() => answered);
+
+            if (!granted)
+            {
+                SetStatus("Bluetooth permission denied");
+                yield break;
+            }
+        }
+
+        using (var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+            activity = player.GetStatic<AndroidJavaObject>("currentActivity");
+
+        running = true;
+        new Thread(Worker) { IsBackground = true, Name = "HeraclesBluetooth" }.Start();
+#else
+        SetStatus("editor: not connected (commands are only logged)");
+        yield break;
+#endif
+    }
+
+    private void Update()
+    {
+        if (voice != null) voice.StatusLine = "Heracles: " + status;
+    }
+
+    private void OnDestroy()
+    {
+        if (voice != null) voice.OnCommand -= OnVoiceCommand;
+        running = false;
+        wake.Set();
+    }
+
+    // ---------------------------------------------------------------- commands
+
+    private void OnVoiceCommand(string word)
+    {
+        foreach (var m in mappings)
+        {
+            if (string.Equals(m.word, word, StringComparison.OrdinalIgnoreCase))
+            {
+                Send(m.command);
+                return;
+            }
+        }
+    }
+
+    public void StandUp() => Send(Command.Stand);
+    public void SitDown() => Send(Command.Sit);
+
+    /// <summary>Queues a command for Heracles. Safe to call from UI buttons and events.</summary>
+    public void Send(Command command)
+    {
+        char c = (char)command;
+#if UNITY_ANDROID && !UNITY_EDITOR
+        if (!running)
+        {
+            Debug.LogWarning($"[Heracles] Bluetooth isn't running ({status}); <{c}> not sent.");
+            return;
+        }
+        Debug.Log($"[Heracles] Queued <{c}> ({command})");
+        queue.Enqueue((c, clock.ElapsedMilliseconds));
+        wake.Set();
+#else
+        Debug.Log($"[Heracles] (editor) would send <{c}> ({command})");
+#endif
+    }
+
+    private void SetStatus(string s)
+    {
+        if (status == s) return;
+        status = s;
+        Debug.Log("[Heracles] " + s);
+    }
+
+    // ---------------------------------------------------------------- Android Bluetooth
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+    // Serial Port Profile, used by HC-05 / HC-06
+    private const string SppUuid = "00001101-0000-1000-8000-00805F9B34FB";
+
+    private AndroidJavaObject activity;
+
+    /// <summary>An open connection. Only the worker thread creates and disposes it.</summary>
+    private class Link
+    {
+        public AndroidJavaObject socket, input, output;
+        public Thread reader;
+    }
+
+    private Link link;
+    private volatile bool linkLost;
+
+    /// <summary>Background thread: connects, sends queued commands, reconnects when the link drops.</summary>
+    private void Worker()
+    {
+        AndroidJNI.AttachCurrentThread();
+        (char cmd, long time)? retry = null;
+        try
+        {
+            while (running)
+            {
+                if (link == null || linkLost)
+                {
+                    if (link != null)
+                    {
+                        CloseLink();
+                        SetStatus("connection lost, reconnecting…");
+                    }
+                    if (!OpenLink())
+                    {
+                        Pause(retrySeconds);
+                        continue;
+                    }
+                }
+
+                (char cmd, long time) item;
+                if (retry.HasValue)
+                {
+                    item = retry.Value;
+                    retry = null;
+                }
+                else if (!queue.TryDequeue(out item))
+                {
+                    wake.WaitOne(250);
+                    continue;
+                }
+
+                if (clock.ElapsedMilliseconds - item.time > maxCommandAgeSeconds * 1000f)
+                {
+                    Debug.LogWarning($"[Heracles] <{item.cmd}> waited too long for a connection; dropped.");
+                    continue;
+                }
+
+                try
+                {
+                    link.output.Call("write", new[] { (sbyte)'<', (sbyte)item.cmd, (sbyte)'>' });
+                    link.output.Call("flush");
+                    Debug.Log($"[Heracles] Sent <{item.cmd}>");
+                    SetStatus($"connected, sent <{item.cmd}>");
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning($"[Heracles] Sending <{item.cmd}> failed ({e.Message}); reconnecting.");
+                    retry = item;
+                    linkLost = true;
+                }
+            }
+        }
+        catch (Exception e)
+        {
+            Debug.LogError("[Heracles] Bluetooth thread stopped: " + e);
+            SetStatus("Bluetooth error, see log");
+        }
+        finally
+        {
+            CloseLink();
+            AndroidJNI.DetachCurrentThread();
+        }
+    }
+
+    private bool OpenLink()
+    {
+        AndroidJavaObject socket = null;
+        try
+        {
+            using (var manager = activity.Call<AndroidJavaObject>("getSystemService", "bluetooth"))
+            using (var adapter = manager?.Call<AndroidJavaObject>("getAdapter"))
+            {
+                if (adapter == null) { SetStatus("no Bluetooth on this device"); return false; }
+                if (!adapter.Call<bool>("isEnabled")) { SetStatus("Bluetooth is off"); return false; }
+
+                using (var device = FindDevice(adapter))
+                {
+                    if (device == null) return false;
+                    SetStatus("connecting…");
+                    using (var uuidClass = new AndroidJavaClass("java.util.UUID"))
+                    using (var uuid = uuidClass.CallStatic<AndroidJavaObject>("fromString", SppUuid))
+                    {
+                        socket = TryConnect(device, "createRfcommSocketToServiceRecord", uuid)
+                                 ?? TryConnect(device, "createInsecureRfcommSocketToServiceRecord", uuid);
+                    }
+                }
+            }
+            if (socket == null)
+            {
+                SetStatus("can't reach Heracles (is it on?)");
+                return false;
+            }
+
+            link = new Link
+            {
+                socket = socket,
+                input = socket.Call<AndroidJavaObject>("getInputStream"),
+                output = socket.Call<AndroidJavaObject>("getOutputStream"),
+            };
+            linkLost = false;
+            link.reader = new Thread(ReadUntilClosed) { IsBackground = true, Name = "HeraclesBluetoothReader" };
+            link.reader.Start(link.input);
+            connected = true;
+            SetStatus("connected");
+            return true;
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("[Heracles] Connecting failed: " + e.Message);
+            SetStatus("connection error, retrying…");
+            if (link != null) CloseLink();
+            else if (socket != null)
+            {
+                try { socket.Call("close"); } catch (Exception) { }
+                socket.Dispose();
+            }
+            return false;
+        }
+    }
+
+    private AndroidJavaObject FindDevice(AndroidJavaObject adapter)
+    {
+        if (!string.IsNullOrWhiteSpace(deviceAddress))
+            return adapter.Call<AndroidJavaObject>("getRemoteDevice", deviceAddress.Trim().ToUpperInvariant());
+
+        var paired = new System.Collections.Generic.List<string>();
+        using (var bonded = adapter.Call<AndroidJavaObject>("getBondedDevices"))
+        using (var it = bonded.Call<AndroidJavaObject>("iterator"))
+        {
+            while (it.Call<bool>("hasNext"))
+            {
+                var device = it.Call<AndroidJavaObject>("next");
+                string name = device.Call<string>("getName");
+                if (string.Equals(name?.Trim(), deviceName.Trim(), StringComparison.OrdinalIgnoreCase))
+                    return device;
+                paired.Add(name ?? device.Call<string>("getAddress"));
+                device.Dispose();
+            }
+        }
+
+        string notPaired = $"'{deviceName}' not paired";
+        if (status != notPaired)
+            Debug.LogWarning($"[Heracles] '{deviceName}' isn't paired. Paired devices: " +
+                             (paired.Count == 0 ? "none" : string.Join(", ", paired)) +
+                             ". Pair it in the phone's Bluetooth settings (PIN usually 1234).");
+        SetStatus(notPaired);
+        return null;
+    }
+
+    private static AndroidJavaObject TryConnect(AndroidJavaObject device, string factory, AndroidJavaObject uuid)
+    {
+        AndroidJavaObject socket = null;
+        try
+        {
+            socket = device.Call<AndroidJavaObject>(factory, uuid);
+            socket.Call("connect"); // blocks until connected or failed
+            Debug.Log($"[Heracles] Connected ({factory}).");
+            return socket;
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"[Heracles] {factory} failed: {e.Message}");
+            if (socket != null)
+            {
+                try { socket.Call("close"); } catch (Exception) { }
+                socket.Dispose();
+            }
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Blocks on the input stream. Heracles never sends anything back, so read() only returns
+    /// (or throws) when the link drops; that's how a lost connection is noticed without sending.
+    /// </summary>
+    private void ReadUntilClosed(object state)
+    {
+        var input = (AndroidJavaObject)state;
+        AndroidJNI.AttachCurrentThread();
+        try
+        {
+            while (input.Call<int>("read") >= 0) { }
+        }
+        catch (Exception) { }
+        finally
+        {
+            connected = false;
+            linkLost = true;
+            wake.Set();
+            AndroidJNI.DetachCurrentThread();
+        }
+    }
+
+    private void CloseLink()
+    {
+        if (link == null) return;
+        try { link.socket.Call("close"); } catch (Exception) { } // also ends the reader's read()
+        link.reader?.Join(1000);
+        link.input?.Dispose();
+        link.output?.Dispose();
+        link.socket.Dispose();
+        link = null;
+        linkLost = false;
+        connected = false;
+    }
+
+    private void Pause(float seconds)
+    {
+        for (int i = 0; running && i < seconds * 10f; i++) Thread.Sleep(100);
+    }
+#endif
+}
