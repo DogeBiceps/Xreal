@@ -28,6 +28,11 @@ public class HeraclesBluetooth : MonoBehaviour
     /// <summary>The character sent inside the frame.</summary>
     public enum Command { Stand = 'S', Sit = 'D' }
 
+    /// <summary>What Heracles reports it is doing ("&lt;A:STANDING&gt;"). Walking is not in the firmware yet.</summary>
+    public enum RobotActivity { Unknown, Sitting, StandingUp, Standing, SittingDown, Walking }
+
+    public enum LinkState { NotConnected, Connecting, Connected }
+
     [Serializable]
     public class VoiceMapping
     {
@@ -69,10 +74,21 @@ public class HeraclesBluetooth : MonoBehaviour
     /// <summary>True while a Bluetooth link to Heracles is open.</summary>
     public bool IsConnected => connected;
 
+    public LinkState State => connected ? LinkState.Connected : connecting ? LinkState.Connecting : LinkState.NotConnected;
+
     /// <summary>Short connection state, e.g. "connected" or "'HC-06' not paired".</summary>
     public string Status => status;
 
+    /// <summary>Battery percent reported by Heracles (median, every 3 s), or -1 when unknown / not connected.</summary>
+    public int BatteryPercent => battery;
+
+    /// <summary>What Heracles reports it is doing; Unknown when not connected.</summary>
+    public RobotActivity Activity => robotActivity;
+
     private volatile bool connected;
+    private volatile bool connecting;
+    private volatile int battery = -1;
+    private volatile RobotActivity robotActivity = RobotActivity.Unknown;
     private volatile string status = "starting…";
     private volatile bool running;
 
@@ -185,6 +201,33 @@ public class HeraclesBluetooth : MonoBehaviour
         Debug.Log("[Heracles] " + s);
     }
 
+    /// <summary>Handles one frame from Heracles (the text between &lt; and &gt;), e.g. "B:72" or "A:STANDING".</summary>
+    private void HandleFrame(string frame)
+    {
+        if (frame.StartsWith("B:"))
+        {
+            if (int.TryParse(frame.Substring(2), out int pct)) battery = Math.Max(0, Math.Min(100, pct));
+        }
+        else if (frame.StartsWith("A:"))
+        {
+            switch (frame.Substring(2))
+            {
+                case "SITTING": robotActivity = RobotActivity.Sitting; break;
+                case "STANDING_UP": robotActivity = RobotActivity.StandingUp; break;
+                case "STANDING": robotActivity = RobotActivity.Standing; break;
+                case "SITTING_DOWN": robotActivity = RobotActivity.SittingDown; break;
+                case "WALKING": robotActivity = RobotActivity.Walking; break;
+                default: Debug.LogWarning("[Heracles] Unknown activity: " + frame); break;
+            }
+        }
+    }
+
+    private void ClearRobotState()
+    {
+        battery = -1;
+        robotActivity = RobotActivity.Unknown;
+    }
+
     // ---------------------------------------------------------------- Android Bluetooth
 
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -286,11 +329,19 @@ public class HeraclesBluetooth : MonoBehaviour
                 {
                     if (device == null) return false;
                     SetStatus("connecting…");
-                    using (var uuidClass = new AndroidJavaClass("java.util.UUID"))
-                    using (var uuid = uuidClass.CallStatic<AndroidJavaObject>("fromString", SppUuid))
+                    connecting = true;
+                    try
                     {
-                        socket = TryConnect(device, "createRfcommSocketToServiceRecord", uuid)
-                                 ?? TryConnect(device, "createInsecureRfcommSocketToServiceRecord", uuid);
+                        using (var uuidClass = new AndroidJavaClass("java.util.UUID"))
+                        using (var uuid = uuidClass.CallStatic<AndroidJavaObject>("fromString", SppUuid))
+                        {
+                            socket = TryConnect(device, "createRfcommSocketToServiceRecord", uuid)
+                                     ?? TryConnect(device, "createInsecureRfcommSocketToServiceRecord", uuid);
+                        }
+                    }
+                    finally
+                    {
+                        connecting = false;
                     }
                 }
             }
@@ -307,6 +358,7 @@ public class HeraclesBluetooth : MonoBehaviour
                 output = socket.Call<AndroidJavaObject>("getOutputStream"),
             };
             linkLost = false;
+            ClearRobotState(); // Heracles reports battery and activity within 3 s
             link.reader = new Thread(ReadUntilClosed) { IsBackground = true, Name = "HeraclesBluetoothReader" };
             link.reader.Start(link.input);
             connected = true;
@@ -379,16 +431,27 @@ public class HeraclesBluetooth : MonoBehaviour
     }
 
     /// <summary>
-    /// Blocks on the input stream. Heracles never sends anything back, so read() only returns
-    /// (or throws) when the link drops; that's how a lost connection is noticed without sending.
+    /// Reads Heracles' status frames ("&lt;B:72&gt;", "&lt;A:STANDING&gt;"). read() blocks until a byte
+    /// arrives and returns -1 (or throws) when the link drops; that's how a lost connection is noticed.
     /// </summary>
     private void ReadUntilClosed(object state)
     {
         var input = (AndroidJavaObject)state;
         AndroidJNI.AttachCurrentThread();
+        var frame = new System.Text.StringBuilder();
+        bool inFrame = false;
         try
         {
-            while (input.Call<int>("read") >= 0) { }
+            int b;
+            while ((b = input.Call<int>("read")) >= 0)
+            {
+                char c = (char)b;
+                if (c == '<') { inFrame = true; frame.Clear(); }
+                else if (!inFrame) { }
+                else if (c == '>') { inFrame = false; HandleFrame(frame.ToString()); }
+                else if (frame.Length < 32) frame.Append(c);
+                else inFrame = false; // too long: not a frame
+            }
         }
         catch (Exception) { }
         finally
@@ -411,6 +474,7 @@ public class HeraclesBluetooth : MonoBehaviour
         link = null;
         linkLost = false;
         connected = false;
+        ClearRobotState();
     }
 
     private void Pause(float seconds)

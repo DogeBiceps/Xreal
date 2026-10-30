@@ -63,6 +63,9 @@ public class VoiceCommands : MonoBehaviour
     /// <summary>Extra line shown under the indicator, e.g. the robot connection ("Heracles: connected").</summary>
     public string StatusLine { get; set; }
 
+    /// <summary>True while the speech recognizer is running (mic on). False in the Editor and after a fatal error.</summary>
+    public bool IsListening { get; private set; }
+
     private readonly ConcurrentQueue<Action> mainThread = new ConcurrentQueue<Action>();
     private string idleText = "listening…";
     private float flashStart = -100f;
@@ -137,7 +140,11 @@ public class VoiceCommands : MonoBehaviour
         {
             var callbacks = new PermissionCallbacks();
             callbacks.PermissionGranted += _ => mainThread.Enqueue(StartRecognizer);
-            callbacks.PermissionDenied += _ => mainThread.Enqueue(() => SetIdle("mic permission denied"));
+            callbacks.PermissionDenied += _ => mainThread.Enqueue(() =>
+            {
+                IsListening = false;
+                SetIdle("mic permission denied");
+            });
             Permission.RequestUserPermission(Permission.Microphone, callbacks);
         }
 #else
@@ -352,7 +359,11 @@ public class VoiceCommands : MonoBehaviour
 
                 if (recognizer == null)
                 {
-                    mainThread.Enqueue(() => SetIdle("no speech recognizer on this phone"));
+                    mainThread.Enqueue(() =>
+                    {
+                        IsListening = false;
+                        SetIdle("no speech recognizer on this phone");
+                    });
                     Debug.LogError("[VoiceCommands] No speech recognition service available.");
                     return;
                 }
@@ -443,6 +454,7 @@ public class VoiceCommands : MonoBehaviour
         errorStreak = 0;
         if (serviceIndex > services.Count)
         {
+            IsListening = false;
             SetIdle("no working speech recognizer");
             Debug.LogError("[VoiceCommands] Tried every recognizer; none worked. See the errors above.");
             return;
@@ -479,6 +491,7 @@ public class VoiceCommands : MonoBehaviour
                 ScheduleRestart(0.1f);
                 break;
             case 9: // ERROR_INSUFFICIENT_PERMISSIONS
+                IsListening = false;
                 SetIdle("mic permission missing");
                 Debug.LogError("[VoiceCommands] Missing RECORD_AUDIO permission.");
                 break;
@@ -527,6 +540,7 @@ public class VoiceCommands : MonoBehaviour
         if (paused)
         {
             restartAt = -1f;
+            IsListening = false; // set again by onReadyForSpeech after the restart
             RunOnUi(() => recognizer?.Call("cancel"));
         }
         else
@@ -580,6 +594,7 @@ public class VoiceCommands : MonoBehaviour
                     owner.mainThread.Enqueue(() =>
                     {
                         owner.readyDeadline = -1f;
+                        owner.IsListening = true;
                         owner.SetIdle("listening…");
                     });
                     return null;
