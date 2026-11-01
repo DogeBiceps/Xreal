@@ -151,7 +151,7 @@ public class XrealHud : MonoBehaviour
 
         // Left icons
         SetIcon(soundIcon, soundSlash, SoundOn);
-        SetIcon(micIcon, micSlash, voice != null && voice.IsListening);
+        SetIcon(micIcon, micSlash, voice != null && voice.IsListening && voice.CommandsEnabled);
         SetIcon(handIcon, handSlash, hands != null && hands.IsRunning);
 
         // Robot status

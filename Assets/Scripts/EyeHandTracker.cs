@@ -18,7 +18,8 @@ using StreamingAssetsResourceManager = Mediapipe.Unity.StreamingAssetsResourceMa
 using Debug = UnityEngine.Debug;
 
 /// <summary>
-/// Runs MediaPipe hand landmark detection on the XREAL Eye camera feed.
+/// Runs MediaPipe hand landmark detection on the glasses' own camera (XREAL Eye, via EyeCameraFeed).
+/// It keeps running when the camera window shows the Heracles camera (OpenMV) or is switched off.
 ///
 /// Pipeline: Eye YUV textures -> GPU conversion to RGB (small RenderTexture) ->
 /// async readback -> MediaPipe HandLandmarker (LIVE_STREAM, CPU) -> 21 landmarks per hand.
@@ -67,6 +68,8 @@ public class EyeHandTracker : MonoBehaviour
     public bool HandDetected { get; private set; }
     /// <summary>True while the first hand is pinching.</summary>
     public bool IsPinching { get; private set; }
+    /// <summary>True while the first hand is open (at least 3 of the 4 fingers stretched out).</summary>
+    public bool IsHandOpen { get; private set; }
     /// <summary>
     /// Landmarks of the first hand in display UV space (0..1, origin bottom-left, matches the feed on screen).
     /// z is MediaPipe's relative depth (smaller = closer to the camera).
@@ -98,6 +101,7 @@ public class EyeHandTracker : MonoBehaviour
 
     private RectTransform[] dots;
     private UnityEngine.UI.Image[] dotImages;
+    private VoiceCommands voice;
 
     // MediaPipe frees the pixel memory through this when it's done with a frame
     private static readonly MpImageFrame.Deleter FreePixelsDeleter = FreePixels;
@@ -107,6 +111,14 @@ public class EyeHandTracker : MonoBehaviour
 
     private IEnumerator Start()
     {
+        // "hand off" / "hand on" voice commands switch tracking off / on
+        voice = FindAnyObjectByType<VoiceCommands>();
+        if (voice != null)
+        {
+            voice.AddCommands("hand on", "hand off");
+            voice.OnCommand += OnVoiceCommand;
+        }
+
         if (feed == null) feed = GetComponent<EyeCameraFeed>();
         if (feed == null)
         {
@@ -168,6 +180,7 @@ public class EyeHandTracker : MonoBehaviour
         if (resultArrived) { frameInFlight = false; resultArrived = false; }
         if (frameInFlight && Time.unscaledTime - frameSentTime < 0.3f) return;
 
+        // Always the glasses' camera (your own hand), whatever the camera window shows
         var yuv = feed.CurrentYuv;
         if (yuv == null || yuv[0] == null || yuv[1] == null || yuv[2] == null) return;
 
@@ -281,7 +294,11 @@ public class EyeHandTracker : MonoBehaviour
         {
             lastResultTime = Time.unscaledTime;
             HandDetected = hasHand;
-            if (hasHand) UpdatePinch();
+            if (hasHand)
+            {
+                UpdatePinch();
+                IsHandOpen = CheckHandOpen();
+            }
         }
         else if (HandDetected && Time.unscaledTime - lastResultTime > 0.5f)
         {
@@ -328,6 +345,17 @@ public class EyeHandTracker : MonoBehaviour
         }
     }
 
+    // A finger is stretched when its tip is clearly farther from the wrist than its middle joint
+    private bool CheckHandOpen()
+    {
+        float aspect = feed.Resolution.x > 0 ? (float)feed.Resolution.x / feed.Resolution.y : 16f / 9f;
+        int stretched = 0;
+        for (int tip = 8; tip <= 20; tip += 4) // index, middle, ring, pinky tips; middle joint = tip - 2
+            if (ScaledDistance(Landmarks[0], Landmarks[tip], aspect) > 1.1f * ScaledDistance(Landmarks[0], Landmarks[tip - 2], aspect))
+                stretched++;
+        return stretched >= 3;
+    }
+
     private static float ScaledDistance(Vector3 a, Vector3 b, float aspect)
     {
         var d = new Vector2((a.x - b.x) * aspect, a.y - b.y);
@@ -364,7 +392,8 @@ public class EyeHandTracker : MonoBehaviour
         var color = IsPinching ? pinchColor : dotColor;
         for (int i = 0; i < LandmarkCount; i++)
         {
-            bool visible = showDots && HandDetected;
+            // The dots only line up with the image when the window shows the glasses' camera
+            bool visible = showDots && HandDetected && feed.ShowsGlassesCamera;
             if (dots[i].gameObject.activeSelf != visible) dots[i].gameObject.SetActive(visible);
             if (!visible) continue;
             var uv = Landmarks[i];
@@ -376,8 +405,41 @@ public class EyeHandTracker : MonoBehaviour
         }
     }
 
+    // ---------- On / off ----------
+
+    private void OnVoiceCommand(string command)
+    {
+        if (command == "hand off" && enabled)
+        {
+            enabled = false;
+            Debug.Log("[EyeHandTracker] Hand tracking off (voice).");
+        }
+        else if (command == "hand on" && !enabled)
+        {
+            enabled = true;
+            Debug.Log("[EyeHandTracker] Hand tracking on (voice).");
+        }
+    }
+
+    // Disabling stops Update, so no frames are sent. Clear the hand state so nothing keeps
+    // looking like a tracked hand or a held pinch while tracking is off.
+    private void OnDisable()
+    {
+        HandDetected = false;
+        IsHandOpen = false;
+        if (IsPinching)
+        {
+            IsPinching = false;
+            onPinchEnd.Invoke();
+        }
+        if (dots == null) return;
+        foreach (var dot in dots)
+            if (dot != null) dot.gameObject.SetActive(false);
+    }
+
     private void OnDestroy()
     {
+        if (voice != null) voice.OnCommand -= OnVoiceCommand;
         try { landmarker?.Close(); } catch (Exception e) { Debug.LogWarning(e.Message); }
         landmarker = null;
         if (rgbTexture != null) rgbTexture.Release();

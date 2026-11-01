@@ -297,9 +297,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 008ee9f9beb9c684a94ecc51892464b6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EyeCameraFeed
+  startView: 0
   display: {fileID: 731227054}
   displayWidth: 1600
   flipVertically: 0
+  openMVUrl: http://192.168.4.1/
+  showStreamStatus: 1
 --- !u!114 &170754126
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -428,11 +431,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f4cc277b498e84841963e84928712d16, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::XrealHud
-  distance: 2
+  distance: 2.5
   margin: 0.06
   verticalFovOverride: 0
-  iconSize: 64
-  fontSize: 34
+  iconSize: 60
+  fontSize: 32
   onColor: {r: 1, g: 1, b: 1, a: 1}
   offColor: {r: 1, g: 0.35, b: 0.35, a: 0.75}
   dimColor: {r: 1, g: 1, b: 1, a: 0.45}
@@ -456,8 +459,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VoiceCommands
   commands:
   - up
-  - sit
   - down
+  - mic off
+  - mic on
+  - hand on
+  - hand off
+  - camera glasses
+  - camera heracles
+  - switch camera
+  - camera off
+  - camera on
   language: en-US
   preferOnDevice: 1
   usePartialResults: 1
