@@ -12,21 +12,44 @@ using UnityEngine.InputSystem;
 #endif
 
 /// <summary>
-/// Listens for the voice commands ("up", "sit", "down") with Android's built-in speech recognizer
-/// (on-device when the phone supports it) and flashes a head-locked indicator when one is heard.
-/// HeraclesBluetooth listens to OnCommand and makes the robot stand / sit.
+/// Listens for voice commands with Android's built-in speech recognizer (on-device when the phone
+/// supports it) and flashes a head-locked indicator when one is heard.
+///   "up" / "sit" / "down"  → HeraclesBluetooth makes the robot stand / sit
+///   "mic off" / "mic on"   → handled here: while off, every command except "mic on" is ignored
+///   "hand off" / "hand on" → EyeHandTracker stops / starts hand tracking
+///   "camera glasses" / "camera heracles" / "camera off" / "camera on" / "switch camera" → EyeCameraFeed changes the camera window
+///
+/// "Mic off" can't switch the microphone itself off, because then "mic on" could never be heard.
+/// The recognizer keeps listening, but nothing reacts until "mic on".
 ///
 /// Nothing needs to be set up in the scene: if no VoiceCommands exists, one is created at startup,
 /// and the indicator text is created in front of the Main Camera. Add the component yourself to
 /// change its settings or to hook the onUp / onDown events.
 ///
-/// In the Editor there is no Android recognizer; press U / S / D on the keyboard for up / sit / down.
+/// In the Editor there is no Android recognizer; press U / S / D for up / sit / down,
+/// M to switch the mic on / off, H to switch hand gestures on / off, C to switch camera and X for camera off / on.
 /// </summary>
 public class VoiceCommands : MonoBehaviour
 {
     [Header("Recognition")]
-    [Tooltip("Words that count as commands. The first word heard that is in this list is used.")]
-    [SerializeField] private string[] commands = { "up", "sit", "down" };
+    [Tooltip("Words or short phrases that count as commands. The first one heard is used; a longer phrase wins over a shorter one at the same spot. " +
+             "Other scripts add their own words at startup (HeraclesBluetooth, EyeHandTracker, EyeCameraFeed), so they work even if missing here.")]
+    [SerializeField] private string[] commands =
+    {
+        "up", "sit", "down", "mic on", "mic off", "hand on", "hand off",
+        "camera glasses", "camera heracles", "camera off", "camera on", "switch camera",
+    };
+
+    // Words the recognizer often hears instead of the command words
+    private static readonly Dictionary<string, string> Aliases = new Dictionary<string, string>
+    {
+        { "mike", "mic" }, { "microphone", "mic" }, { "mics", "mic" }, { "mic's", "mic" },
+        { "hands", "hand" }, { "of", "off" },
+        { "cameras", "camera" }, { "glass", "glasses" },
+        { "hercules", "heracles" }, { "herakles", "heracles" }, { "heracles'", "heracles" }, { "heracles's", "heracles" },
+    };
+
+    private static readonly char[] WordSeparators = { ' ', ',', '.', '!', '?', '-' };
 
     [Tooltip("Recognition language (BCP-47)")]
     [SerializeField] private string language = "en-US";
@@ -53,8 +76,11 @@ public class VoiceCommands : MonoBehaviour
     public UnityEvent onUp = new UnityEvent();
     public UnityEvent onDown = new UnityEvent();
 
-    /// <summary>Raised on the main thread with the command word ("up" / "down").</summary>
+    /// <summary>Raised on the main thread with the command ("up", "sit", "hand off", …). Not raised while the mic is off.</summary>
     public event Action<string> OnCommand;
+
+    /// <summary>False after "mic off": commands are ignored until "mic on".</summary>
+    public bool CommandsEnabled { get; private set; } = true;
 
     /// <summary>Last command heard, and when (Time.time).</summary>
     public string LastCommand { get; private set; }
@@ -67,10 +93,15 @@ public class VoiceCommands : MonoBehaviour
     public bool IsListening { get; private set; }
 
     private readonly ConcurrentQueue<Action> mainThread = new ConcurrentQueue<Action>();
+    private string[][] commandWords; // commands split into words, built on first use
     private string idleText = "listening…";
     private float flashStart = -100f;
     private bool firedThisUtterance;
     private string flashText = "";
+#if UNITY_EDITOR
+    private bool editorHandOn = true;
+    private bool editorCameraOn = true;
+#endif
 
     // Debug info (written on the main thread)
     private string recognizerName = "-";
@@ -122,6 +153,11 @@ public class VoiceCommands : MonoBehaviour
         new GameObject("VoiceCommands").AddComponent<VoiceCommands>();
     }
 
+    private void Awake()
+    {
+        AddCommands("mic on", "mic off"); // handled here, so always needed
+    }
+
     private void Start()
     {
         if (indicator == null) indicator = CreateIndicator();
@@ -148,7 +184,7 @@ public class VoiceCommands : MonoBehaviour
             Permission.RequestUserPermission(Permission.Microphone, callbacks);
         }
 #else
-        SetIdle("editor: press U / D");
+        SetIdle("editor: U / S / D, M = mic, H = hand, C / X = camera");
 #endif
     }
 
@@ -201,6 +237,18 @@ public class VoiceCommands : MonoBehaviour
             if (kb.uKey.wasPressedThisFrame) Fire("up");
             if (kb.sKey.wasPressedThisFrame) Fire("sit");
             if (kb.dKey.wasPressedThisFrame) Fire("down");
+            if (kb.mKey.wasPressedThisFrame) Fire(CommandsEnabled ? "mic off" : "mic on");
+            if (kb.hKey.wasPressedThisFrame)
+            {
+                editorHandOn = !editorHandOn;
+                Fire(editorHandOn ? "hand on" : "hand off");
+            }
+            if (kb.cKey.wasPressedThisFrame) Fire("switch camera");
+            if (kb.xKey.wasPressedThisFrame)
+            {
+                editorCameraOn = !editorCameraOn;
+                Fire(editorCameraOn ? "camera on" : "camera off");
+            }
         }
 #endif
 
@@ -216,7 +264,7 @@ public class VoiceCommands : MonoBehaviour
         else if (flashing) indicator.color = Color.Lerp(hitColor, idleColor, (t - holdSeconds) / fadeSeconds);
         else indicator.color = idleColor;
 
-        string text = flashing ? flashText : idleText;
+        string text = flashing ? flashText : CommandsEnabled ? idleText : "mic off – say \"mic on\"";
         if (!string.IsNullOrEmpty(StatusLine)) text += "\n<size=50%>" + StatusLine + "</size>";
         if (showDebug) text += "\n<size=40%><alpha=#FF>" + DebugLine() + "</size>";
         if (indicator.text != text) indicator.text = text;
@@ -240,8 +288,44 @@ public class VoiceCommands : MonoBehaviour
         idleText = text;
     }
 
+    /// <summary>
+    /// Adds words or phrases to listen for, if not already in the list. Scripts call this at startup
+    /// with the commands they handle, so a list edited in the Inspector can't leave them out.
+    /// </summary>
+    public void AddCommands(params string[] words)
+    {
+        var list = new List<string>(commands);
+        foreach (var w in words)
+        {
+            string word = w?.Trim().ToLowerInvariant();
+            if (string.IsNullOrEmpty(word)) continue;
+            bool found = false;
+            foreach (var c in list)
+                if (string.Equals(c.Trim(), word, StringComparison.OrdinalIgnoreCase)) found = true;
+            if (!found) list.Add(word);
+        }
+        if (list.Count == commands.Length) return;
+        commands = list.ToArray();
+        commandWords = null; // rebuilt on next use
+    }
+
+    /// <summary>Flashes a text on the indicator without firing a command (e.g. for hand gestures).</summary>
+    public void Flash(string text)
+    {
+        flashText = text;
+        flashStart = Time.time;
+    }
+
     private void Fire(string command)
     {
+        if (command == "mic off") CommandsEnabled = false;
+        else if (command == "mic on") CommandsEnabled = true;
+        else if (!CommandsEnabled)
+        {
+            Debug.Log($"[VoiceCommands] Ignored \"{command}\": mic is off (say \"mic on\").");
+            return;
+        }
+
         LastCommand = command;
         LastCommandTime = Time.time;
         Debug.Log($"[VoiceCommands] Command: {command}");
@@ -257,20 +341,46 @@ public class VoiceCommands : MonoBehaviour
         OnCommand?.Invoke(command);
     }
 
-    /// <summary>Returns the first command word found in any of the hypotheses, or null.</summary>
+    /// <summary>
+    /// Returns the first command (word or phrase) found in any of the hypotheses, or null.
+    /// Common mishearings are fixed first ("mike on" → "mic on", "hands of" → "hand off").
+    /// </summary>
     private string FindCommand(List<string> hypotheses)
     {
+        if (commandWords == null)
+        {
+            commandWords = new string[commands.Length][];
+            for (int c = 0; c < commands.Length; c++)
+                commandWords[c] = commands[c].ToLowerInvariant().Split(WordSeparators, StringSplitOptions.RemoveEmptyEntries);
+        }
+
         foreach (var h in hypotheses)
         {
             if (string.IsNullOrEmpty(h)) continue;
-            foreach (var word in h.ToLowerInvariant().Split(
-                         new[] { ' ', ',', '.', '!', '?', '-' }, StringSplitOptions.RemoveEmptyEntries))
+            var words = h.ToLowerInvariant().Split(WordSeparators, StringSplitOptions.RemoveEmptyEntries);
+            for (int i = 0; i < words.Length; i++)
+                if (Aliases.TryGetValue(words[i], out var fixedWord)) words[i] = fixedWord;
+
+            for (int start = 0; start < words.Length; start++)
             {
-                foreach (var c in commands)
-                    if (word == c) return c;
+                int best = -1;
+                for (int c = 0; c < commandWords.Length; c++)
+                {
+                    if (best >= 0 && commandWords[c].Length <= commandWords[best].Length) continue;
+                    if (MatchesAt(words, start, commandWords[c])) best = c;
+                }
+                if (best >= 0) return commands[best].ToLowerInvariant();
             }
         }
         return null;
+    }
+
+    private static bool MatchesAt(string[] words, int start, string[] phrase)
+    {
+        if (phrase.Length == 0 || start + phrase.Length > words.Length) return false;
+        for (int i = 0; i < phrase.Length; i++)
+            if (words[start + i] != phrase[i]) return false;
+        return true;
     }
 
     // Called on the main thread with the recognizer's hypotheses

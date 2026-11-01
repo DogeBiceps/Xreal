@@ -109,7 +109,11 @@ public class HeraclesBluetooth : MonoBehaviour
     private IEnumerator Start()
     {
         if (voice == null) voice = FindAnyObjectByType<VoiceCommands>();
-        if (voice != null) voice.OnCommand += OnVoiceCommand;
+        if (voice != null)
+        {
+            foreach (var m in mappings) voice.AddCommands(m.word);
+            voice.OnCommand += OnVoiceCommand;
+        }
         else Debug.LogWarning("[Heracles] No VoiceCommands found; only Send() / StandUp() / SitDown() will work.");
 
 #if UNITY_ANDROID && !UNITY_EDITOR

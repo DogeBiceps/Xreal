@@ -5,8 +5,8 @@ using UnityEditor.Android;
 using UnityEngine;
 
 /// <summary>
-/// Adds what voice commands and the Heracles link need to the generated manifest:
-/// the RECORD_AUDIO and BLUETOOTH_CONNECT permissions, and a &lt;queries&gt; entry so the app can see the
+/// Adds what voice commands, the Heracles link and the OpenMV stream need to the generated manifest:
+/// the RECORD_AUDIO, BLUETOOTH_CONNECT, INTERNET and ACCESS_NETWORK_STATE permissions, and a &lt;queries&gt; entry so the app can see the
 /// speech recognition service (required on Android 11+, otherwise the recognizer fails to bind).
 /// </summary>
 public class VoiceCommandsAndroidManifest : IPostGenerateGradleAndroidProject
@@ -31,8 +31,13 @@ public class VoiceCommandsAndroidManifest : IPostGenerateGradleAndroidProject
         ns.AddNamespace("android", AndroidNs);
 
         // <uses-permission android:name="..."/>
-        // RECORD_AUDIO for speech recognition, BLUETOOTH_CONNECT for talking to Heracles (HeraclesBluetooth)
-        foreach (var permission in new[] { "android.permission.RECORD_AUDIO", "android.permission.BLUETOOTH_CONNECT" })
+        // RECORD_AUDIO for speech recognition, BLUETOOTH_CONNECT for talking to Heracles (HeraclesBluetooth),
+        // INTERNET + ACCESS_NETWORK_STATE for the OpenMV stream over the ATOM's Wi-Fi (EyeCameraFeed)
+        foreach (var permission in new[]
+                 {
+                     "android.permission.RECORD_AUDIO", "android.permission.BLUETOOTH_CONNECT",
+                     "android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE",
+                 })
         {
             if (manifest.SelectSingleNode($"uses-permission[@android:name='{permission}']", ns) != null) continue;
             var perm = doc.CreateElement("uses-permission");
