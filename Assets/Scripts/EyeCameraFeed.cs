@@ -54,13 +54,19 @@ public class EyeCameraFeed : MonoBehaviour
 
     private View view;
     private View lastShownView = View.Glasses; // what "camera on" brings back
+    private View viewBeforeDebug = View.Off;   // what "testing off" brings back
     private VoiceCommands voice;
 
     /// <summary>What the camera window shows now.</summary>
     public View CurrentView => view;
 
-    /// <summary>True when the window shows the glasses' camera (hand landmarks line up with it).</summary>
-    public bool ShowsGlassesCamera => view == View.Glasses;
+    /// <summary>
+    /// True when the glasses' camera image is actually visible (hand landmarks line up with it).
+    /// The glasses' camera is a debug view: it's only shown after "testing on".
+    /// </summary>
+    public bool ShowsGlassesCamera => view == View.Glasses && DebugVisible;
+
+    private bool DebugVisible => voice != null && voice.DebugVisible;
 
     /// <summary>Latest Y, U, V plane textures from the XREAL Eye (null until the camera delivers frames).</summary>
     public Texture2D[] CurrentYuv { get; private set; }
@@ -130,7 +136,7 @@ public class EyeCameraFeed : MonoBehaviour
     {
         view = newView;
         if (view != View.Off) lastShownView = view;
-        display.gameObject.SetActive(view != View.Off);
+        UpdateVisibility();
 
         if (view == View.Glasses)
         {
@@ -152,14 +158,36 @@ public class EyeCameraFeed : MonoBehaviour
         Debug.Log("[EyeCameraFeed] Camera window: " + view);
     }
 
+    // The glasses' camera only shows in debug view; the Heracles camera always shows.
+    // The glasses' camera keeps running either way, for hand tracking.
+    private void UpdateVisibility()
+    {
+        bool visible = view == View.Heracles || (view == View.Glasses && DebugVisible);
+        if (display.gameObject.activeSelf != visible) display.gameObject.SetActive(visible);
+    }
+
     private void OnVoiceCommand(string command)
     {
         switch (command)
         {
+            case "testing on":
+                // Debug view = the glasses' point of view, whatever the window showed before
+                if (view != View.Glasses) viewBeforeDebug = view;
+                SetView(View.Glasses);
+                break;
+            case "testing off":
+                // Back to what was shown before "testing on" (the glasses' camera is hidden outside debug anyway)
+                if (view == View.Glasses) SetView(viewBeforeDebug);
+                else UpdateVisibility();
+                break;
             case "camera glasses": SetView(View.Glasses); break;
             case "camera heracles": SetView(View.Heracles); break;
             case "camera off": SetView(View.Off); break;
-            case "camera on": SetView(lastShownView); break; // the view that was shown before "camera off"
+            case "camera on":
+                // Outside debug the only camera that can be seen is Heracles' (Wi-Fi) camera, so show that.
+                // In debug: the view that was shown before "camera off".
+                SetView(DebugVisible ? lastShownView : View.Heracles);
+                break;
             case "switch camera": SetView(view == View.Glasses ? View.Heracles : View.Glasses); break;
         }
     }

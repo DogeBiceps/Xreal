@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79a3b863b33efca449056372c7db27f2, type: 3}
+  m_Name: VoiceLinesLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::VoiceLinesLibrary
+  clips:
+  - {fileID: 8300000, guid: b4103dc7fe7286c4cac330fb26ba46b4, type: 3}
+  - {fileID: 8300000, guid: 1d5c3ab5041eb2846acf964681a74b20, type: 3}
+  - {fileID: 8300000, guid: 770b7e4414a1d684da559c2aa187e74f, type: 3}
+  - {fileID: 8300000, guid: 7d33168467e43ac4183df153b070d0f5, type: 3}
+  - {fileID: 8300000, guid: eae9ff066106c6b4ebcc1373d08e13cb, type: 3}
+  - {fileID: 8300000, guid: d3c5c2e44d55abc4393850fc1e31d411, type: 3}
+  - {fileID: 8300000, guid: c2318681f705918478d5adefc67ab64f, type: 3}
+  - {fileID: 8300000, guid: c65a07432081a594f9ef757c16c9423e, type: 3}
+  - {fileID: 8300000, guid: 698595f0485763e44b5f49547a3885c9, type: 3}
+  - {fileID: 8300000, guid: b4c61d06c43cb8946897c9e12def1cc4, type: 3}
+  - {fileID: 8300000, guid: b32c6c9c532922b429417710e304a5d3, type: 3}
+  - {fileID: 8300000, guid: efd1356c63a4ed045b7388edd9f7376e, type: 3}
+  - {fileID: 8300000, guid: b2f24fb150e63ef4bbb68391a3826dbe, type: 3}
+  - {fileID: 8300000, guid: d5727b802a8b59b45b83fc45f74876a4, type: 3}

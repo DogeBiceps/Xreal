@@ -18,6 +18,9 @@ using UnityEngine.InputSystem;
 ///   "mic off" / "mic on"   → handled here: while off, every command except "mic on" is ignored
 ///   "hand off" / "hand on" → EyeHandTracker stops / starts hand tracking
 ///   "camera glasses" / "camera heracles" / "camera off" / "camera on" / "switch camera" → EyeCameraFeed changes the camera window
+///   "testing on" / "testing off" → shows / hides the testing (debug) view: this indicator (status, mic level, words heard,
+///                              command flashes) and the glasses' camera image with hand landmarks. Starts off.
+///                              Everything keeps running in the background either way.
 ///
 /// "Mic off" can't switch the microphone itself off, because then "mic on" could never be heard.
 /// The recognizer keeps listening, but nothing reacts until "mic on".
@@ -27,7 +30,8 @@ using UnityEngine.InputSystem;
 /// change its settings or to hook the onUp / onDown events.
 ///
 /// In the Editor there is no Android recognizer; press U / S / D for up / sit / down,
-/// M to switch the mic on / off, H to switch hand gestures on / off, C to switch camera and X for camera off / on.
+/// M to switch the mic on / off, H to switch hand gestures on / off, C to switch camera, X for camera off / on
+/// and G for testing on / off.
 /// </summary>
 public class VoiceCommands : MonoBehaviour
 {
@@ -38,6 +42,7 @@ public class VoiceCommands : MonoBehaviour
     {
         "up", "sit", "down", "mic on", "mic off", "hand on", "hand off",
         "camera glasses", "camera heracles", "camera off", "camera on", "switch camera",
+        "testing on", "testing off",
     };
 
     // Words the recognizer often hears instead of the command words
@@ -45,7 +50,7 @@ public class VoiceCommands : MonoBehaviour
     {
         { "mike", "mic" }, { "microphone", "mic" }, { "mics", "mic" }, { "mic's", "mic" },
         { "hands", "hand" }, { "of", "off" },
-        { "cameras", "camera" }, { "glass", "glasses" },
+        { "cameras", "camera" }, { "glass", "glasses" }, { "test", "testing" }, { "tests", "testing" }, { "tested", "testing" },
         { "hercules", "heracles" }, { "herakles", "heracles" }, { "heracles'", "heracles" }, { "heracles's", "heracles" },
     };
 
@@ -81,6 +86,9 @@ public class VoiceCommands : MonoBehaviour
 
     /// <summary>False after "mic off": commands are ignored until "mic on".</summary>
     public bool CommandsEnabled { get; private set; } = true;
+
+    /// <summary>True after "testing on": the indicator and the glasses' camera image are shown. Starts off.</summary>
+    public bool DebugVisible { get; private set; }
 
     /// <summary>Last command heard, and when (Time.time).</summary>
     public string LastCommand { get; private set; }
@@ -155,7 +163,7 @@ public class VoiceCommands : MonoBehaviour
 
     private void Awake()
     {
-        AddCommands("mic on", "mic off"); // handled here, so always needed
+        AddCommands("mic on", "mic off", "testing on", "testing off"); // handled here, so always needed
     }
 
     private void Start()
@@ -244,6 +252,7 @@ public class VoiceCommands : MonoBehaviour
                 Fire(editorHandOn ? "hand on" : "hand off");
             }
             if (kb.cKey.wasPressedThisFrame) Fire("switch camera");
+            if (kb.gKey.wasPressedThisFrame) Fire(DebugVisible ? "testing off" : "testing on");
             if (kb.xKey.wasPressedThisFrame)
             {
                 editorCameraOn = !editorCameraOn;
@@ -258,6 +267,10 @@ public class VoiceCommands : MonoBehaviour
     private void UpdateIndicator()
     {
         if (indicator == null) return;
+
+        // Hidden unless "testing on"; recognition keeps running either way
+        if (indicator.enabled != DebugVisible) indicator.enabled = DebugVisible;
+        if (!DebugVisible) return;
         float t = Time.time - flashStart;
         bool flashing = t < holdSeconds + fadeSeconds;
         if (t < holdSeconds) indicator.color = hitColor;
@@ -320,6 +333,8 @@ public class VoiceCommands : MonoBehaviour
     {
         if (command == "mic off") CommandsEnabled = false;
         else if (command == "mic on") CommandsEnabled = true;
+        else if (command == "testing on" && CommandsEnabled) DebugVisible = true;
+        else if (command == "testing off" && CommandsEnabled) DebugVisible = false;
         else if (!CommandsEnabled)
         {
             Debug.Log($"[VoiceCommands] Ignored \"{command}\": mic is off (say \"mic on\").");

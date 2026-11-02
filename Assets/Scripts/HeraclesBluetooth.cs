@@ -71,6 +71,9 @@ public class HeraclesBluetooth : MonoBehaviour
         new VoiceMapping("down", Command.Sit),
     };
 
+    /// <summary>Raised on the main thread when a command is queued for Heracles (from voice, gestures or UI).</summary>
+    public event Action<Command> OnCommandSent;
+
     /// <summary>True while a Bluetooth link to Heracles is open.</summary>
     public bool IsConnected => connected;
 
@@ -196,6 +199,7 @@ public class HeraclesBluetooth : MonoBehaviour
 #else
         Debug.Log($"[Heracles] (editor) would send <{c}> ({command})");
 #endif
+        OnCommandSent?.Invoke(command);
     }
 
     private void SetStatus(string s)

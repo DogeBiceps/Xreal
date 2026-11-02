@@ -349,18 +349,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CornerWindow
   window: {fileID: 731227056}
-  placement: 2
   widthOfView: 0.35
   distance: 2
   margin: 0.04
   verticalFovOverride: 0
-  pinchSource: {fileID: 170754126}
-  cyclePlacementOnPinch: 0
-  useGlassesButton: 1
-  glassesKey: 1
-  glassesClick: 2
-  useSpaceModeButton: 1
-  logGlassesButtons: 1
 --- !u!1 &218031759
 GameObject:
   m_ObjectHideFlags: 0
@@ -373,6 +365,7 @@ GameObject:
   - component: {fileID: 218031763}
   - component: {fileID: 218031762}
   - component: {fileID: 218031761}
+  - component: {fileID: 218031764}
   m_Layer: 0
   m_Name: Heracles Systems
   m_TagString: Untagged
@@ -485,6 +478,45 @@ MonoBehaviour:
   onDown:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &218031764
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 218031759}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c95a2987726b5254ea8bd5bcf2da51fa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VoiceLines
+  clips: []
+  volume: 1
+  startupClip: Hello sir
+  startupDelay: 1.5
+  commandLines:
+  - command: mic on
+    clip: Mic On
+  - command: mic off
+    clip: Mic Off
+  - command: hand on
+    clip: Hands on
+  - command: hand off
+    clip: Hands off
+  - command: camera on
+    clip: Camera on
+  - command: camera off
+    clip: Camera Off
+  - command: sound on
+    clip: Sound On
+  - command: sound off
+    clip: Sound Off
+  - command: forward
+    clip: Going Forward
+  - command: stop
+    clip: Stopping
+  standClip: Going Up
+  sitClip: Going Down
 --- !u!1 &233493821
 GameObject:
   m_ObjectHideFlags: 0

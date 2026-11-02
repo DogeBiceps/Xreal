@@ -136,7 +136,7 @@ public class XrealHud : MonoBehaviour
         Fixed(dot, fontSize * 0.5f, fontSize * 0.5f);
         linkDot = dot.gameObject.AddComponent<RawImage>();
         linkDot.texture = HudIcons.Dot;
-        linkText = Text("Bluetooth", topRow, "Ikke forbundet");
+        linkText = Text("Bluetooth", topRow, "Not connected");
         Spacer(topRow);
 
         activityText = Text("Activity", topRow, "–");
@@ -171,15 +171,15 @@ public class XrealHud : MonoBehaviour
         {
             case HeraclesBluetooth.LinkState.Connected:
                 linkDot.color = goodColor;
-                SetText(linkText, "Forbundet");
+                SetText(linkText, "Connected");
                 break;
             case HeraclesBluetooth.LinkState.Connecting:
                 linkDot.color = warnColor;
-                SetText(linkText, "Forbinder…");
+                SetText(linkText, "Connecting…");
                 break;
             default:
                 linkDot.color = badColor;
-                SetText(linkText, "Ikke forbundet");
+                SetText(linkText, "Not connected");
                 break;
         }
         linkText.color = connected ? onColor : dimColor;
@@ -193,11 +193,11 @@ public class XrealHud : MonoBehaviour
     {
         switch (activity)
         {
-            case HeraclesBluetooth.RobotActivity.Sitting: return "Sidder";
-            case HeraclesBluetooth.RobotActivity.StandingUp: return "Rejser sig…";
-            case HeraclesBluetooth.RobotActivity.Standing: return "Står";
-            case HeraclesBluetooth.RobotActivity.SittingDown: return "Sætter sig…";
-            case HeraclesBluetooth.RobotActivity.Walking: return "Går";
+            case HeraclesBluetooth.RobotActivity.Sitting: return "Sitting";
+            case HeraclesBluetooth.RobotActivity.StandingUp: return "Standing up…";
+            case HeraclesBluetooth.RobotActivity.Standing: return "Standing";
+            case HeraclesBluetooth.RobotActivity.SittingDown: return "Sitting down…";
+            case HeraclesBluetooth.RobotActivity.Walking: return "Walking";
             default: return "–";
         }
     }
