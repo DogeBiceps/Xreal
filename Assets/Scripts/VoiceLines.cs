@@ -11,7 +11,7 @@ using UnityEngine;
 ///   "hand on" / "hand off"     → "Hands on" / "Hands off"
 ///   "camera on" / "camera off" → "Camera on" / "Camera Off"
 ///   "sound on" / "sound off"   → "Sound On" / "Sound Off"   (also switches app sound on / off)
-///   "forward" / "stop"         → "Going Forward" / "Stopping" (only once something adds those commands)
+///   Heracles walks / stops     → "Going Forward" / "Stopping"  (voice "forward" / "stop")
 ///
 /// Clips are matched by file name (case doesn't matter), so a clip can be replaced by dropping in a
 /// new file with the same name. While app sound is off (HUD speaker icon), nothing is played,
@@ -51,6 +51,8 @@ public class VoiceLines : MonoBehaviour
 
     [SerializeField] private string standClip = "Going Up";
     [SerializeField] private string sitClip = "Going Down";
+    [SerializeField] private string walkClip = "Going Forward";
+    [SerializeField] private string stopClip = "Stopping";
 
     [Serializable]
     public class Line
@@ -133,7 +135,13 @@ public class VoiceLines : MonoBehaviour
 
     private void OnRobotCommand(HeraclesBluetooth.Command command)
     {
-        Play(command == HeraclesBluetooth.Command.Stand ? standClip : sitClip);
+        switch (command)
+        {
+            case HeraclesBluetooth.Command.Stand: Play(standClip); break;
+            case HeraclesBluetooth.Command.Sit: Play(sitClip); break;
+            case HeraclesBluetooth.Command.Walk: Play(walkClip); break;
+            case HeraclesBluetooth.Command.Stop: Play(stopClip); break;
+        }
     }
 
     private void OnVoiceCommand(string command)
@@ -150,6 +158,9 @@ public class VoiceLines : MonoBehaviour
             Play(ClipFor(command));
             return;
         }
+        // Robot commands get their line from OnRobotCommand (so gestures and UI buttons get one too)
+        if (command == "forward" || command == "stop") return;
+
         string clip = ClipFor(command);
         if (clip != null) Play(clip);
     }

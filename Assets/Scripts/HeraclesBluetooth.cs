@@ -13,7 +13,9 @@ using Debug = UnityEngine.Debug;
 /// Sends voice commands to Heracles (the robot dog) over Bluetooth.
 ///
 /// Heracles has an HC-06 module (classic Bluetooth, serial port profile) and understands framed
-/// one-character commands: "&lt;S&gt;" = stand up, "&lt;D&gt;" = sit / lay down.
+/// one-character commands: "&lt;S&gt;" = stand up, "&lt;D&gt;" = sit / lay down,
+/// "&lt;W&gt;" = walk forward, "&lt;X&gt;" = stop walking (stays standing). Which ones work depends on
+/// the sketch on the Mega: the stand/sit sketch ignores W / X, the walk sketch ignores S / D.
 /// The phone / Beam Pro that runs this app connects to the HC-06; the glasses only show the status.
 ///
 /// Pair the HC-06 once in Android's Bluetooth settings (PIN is usually 1234) before starting the app.
@@ -26,7 +28,7 @@ using Debug = UnityEngine.Debug;
 public class HeraclesBluetooth : MonoBehaviour
 {
     /// <summary>The character sent inside the frame.</summary>
-    public enum Command { Stand = 'S', Sit = 'D' }
+    public enum Command { Stand = 'S', Sit = 'D', Walk = 'W', Stop = 'X' }
 
     /// <summary>What Heracles reports it is doing ("&lt;A:STANDING&gt;"). Walking is not in the firmware yet.</summary>
     public enum RobotActivity { Unknown, Sitting, StandingUp, Standing, SittingDown, Walking }
@@ -69,6 +71,8 @@ public class HeraclesBluetooth : MonoBehaviour
         new VoiceMapping("up", Command.Stand),
         new VoiceMapping("sit", Command.Sit),
         new VoiceMapping("down", Command.Sit),
+        new VoiceMapping("forward", Command.Walk),
+        new VoiceMapping("stop", Command.Stop),
     };
 
     /// <summary>Raised on the main thread when a command is queued for Heracles (from voice, gestures or UI).</summary>
@@ -111,6 +115,10 @@ public class HeraclesBluetooth : MonoBehaviour
 
     private IEnumerator Start()
     {
+        // The scene keeps its own saved copy of the mappings, so add new default words if missing
+        EnsureMapping("forward", Command.Walk);
+        EnsureMapping("stop", Command.Stop);
+
         if (voice == null) voice = FindAnyObjectByType<VoiceCommands>();
         if (voice != null)
         {
@@ -180,8 +188,18 @@ public class HeraclesBluetooth : MonoBehaviour
         }
     }
 
+    private void EnsureMapping(string word, Command command)
+    {
+        foreach (var m in mappings)
+            if (string.Equals(m.word, word, StringComparison.OrdinalIgnoreCase)) return;
+        var list = new System.Collections.Generic.List<VoiceMapping>(mappings) { new VoiceMapping(word, command) };
+        mappings = list.ToArray();
+    }
+
     public void StandUp() => Send(Command.Stand);
     public void SitDown() => Send(Command.Sit);
+    public void Walk() => Send(Command.Walk);
+    public void Stop() => Send(Command.Stop);
 
     /// <summary>Queues a command for Heracles. Safe to call from UI buttons and events.</summary>
     public void Send(Command command)
