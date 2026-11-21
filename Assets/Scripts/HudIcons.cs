@@ -16,11 +16,12 @@ public static class HudIcons
     private const float BatteryBodyHalfWidth = 1.65f;
     private const float BatteryBodyHalfHeight = 0.78f;
 
-    private static Texture2D speaker, mic, hand, slash, dot, battery;
+    private static Texture2D speaker, mic, hand, camera, slash, dot, battery;
 
     public static Texture2D Speaker => speaker ? speaker : speaker = Make("Speaker", 128, 128, SpeakerShape);
     public static Texture2D Mic => mic ? mic : mic = Make("Mic", 128, 128, MicShape);
     public static Texture2D Hand => hand ? hand : hand = Make("Hand", 128, 128, HandShape);
+    public static Texture2D Camera => camera ? camera : camera = Make("Camera", 128, 128, CameraShape);
     public static Texture2D Slash => slash ? slash : slash = Make("Slash", 128, 128, SlashShape);
     public static Texture2D Dot => dot ? dot : dot = Make("Dot", 64, 64, p => p.magnitude - 0.8f);
     public static Texture2D Battery => battery ? battery : battery = Make("Battery", 256, 128, BatteryShape);
@@ -69,6 +70,16 @@ public static class HudIcons
 
         float thumb = Segment(p, new Vector2(-0.3f, -0.35f), new Vector2(-0.62f, 0.02f), 0.085f);
         return Mathf.Min(d, thumb);
+    }
+
+    private static float CameraShape(Vector2 p)
+    {
+        p.y += 0.04f;
+        float body = Box(p, new Vector2(0f, -0.08f), new Vector2(0.72f, 0.45f), 0.12f);
+        float bump = Box(p, new Vector2(-0.25f, 0.42f), new Vector2(0.22f, 0.1f), 0.05f); // viewfinder
+        float lensDistance = (p - new Vector2(0f, -0.08f)).magnitude;
+        float withHole = Mathf.Max(Mathf.Min(body, bump), -(lensDistance - 0.3f)); // ring around the lens
+        return Mathf.Min(withHole, lensDistance - 0.17f);                           // the lens itself
     }
 
     private static float SlashShape(Vector2 p) =>

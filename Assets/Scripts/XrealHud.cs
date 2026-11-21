@@ -5,7 +5,7 @@ using UnityEngine.UI;
 /// <summary>
 /// Head-locked HUD in the glasses.
 ///
-/// Left side: icons for app sound, microphone (voice commands) and hand gestures. White = on,
+/// Left side: icons for app sound, microphone (voice commands), hand gestures and the camera window. White = on,
 /// red with a slash = off.
 /// Top centre: Heracles' battery percent, the Bluetooth connection, and what Heracles is doing
 /// (sitting, standing up, standing, sitting down).
@@ -19,8 +19,17 @@ public class XrealHud : MonoBehaviour
     [Tooltip("Distance from the eyes in meters")]
     [SerializeField, Range(0.5f, 5f)] private float distance = 2f;
 
-    [Tooltip("Gap to the edge of the view, as a fraction of the view size")]
-    [SerializeField, Range(0f, 0.25f)] private float margin = 0.06f;
+    [Tooltip("Gap between the left icons and the left edge of the view, as a fraction of the view width. Smaller = wider HUD.")]
+    [SerializeField, Range(0f, 0.25f)] private float sideMargin = 0.035f;
+
+    [Tooltip("Gap between the robot status row and the top edge of the view, as a fraction of the view height. Smaller = higher.")]
+    [SerializeField, Range(0f, 0.25f)] private float topMargin = 0.035f;
+
+    [Tooltip("Moves the left icons up (positive) or down (negative), as a fraction of the view height")]
+    [SerializeField, Range(-0.4f, 0.4f)] private float iconsRaise = 0.05f;
+
+    [Tooltip("Size of the whole HUD (icons and text). 1 = normal")]
+    [SerializeField, Range(0.5f, 2f)] private float hudScale = 1f;
 
     [Tooltip("Vertical field of view of the glasses in degrees. 0 = read it from the camera.")]
     [SerializeField] private float verticalFovOverride = 0f;
@@ -39,6 +48,7 @@ public class XrealHud : MonoBehaviour
     [SerializeField] private VoiceCommands voice;
     [SerializeField] private HeraclesBluetooth robot;
     [SerializeField] private EyeHandTracker hands;
+    [SerializeField] private EyeCameraFeed cameraFeed;
 
     /// <summary>App sound: on unless the AudioListener is paused or muted.</summary>
     public bool SoundOn => !AudioListener.pause && AudioListener.volume > 0.001f;
@@ -54,7 +64,7 @@ public class XrealHud : MonoBehaviour
 
     private Camera cam;
     private RectTransform canvasRect, leftColumn, topRow, batteryFill;
-    private RawImage soundIcon, micIcon, handIcon, soundSlash, micSlash, handSlash, linkDot;
+    private RawImage soundIcon, micIcon, handIcon, cameraIcon, soundSlash, micSlash, handSlash, cameraSlash, linkDot;
     private TMP_Text batteryText, linkText, activityText;
     private float batteryUnit; // UI units per battery-texture unit (half the battery icon's height)
 
@@ -79,6 +89,7 @@ public class XrealHud : MonoBehaviour
         if (voice == null) voice = FindAnyObjectByType<VoiceCommands>();
         if (robot == null) robot = FindAnyObjectByType<HeraclesBluetooth>();
         if (hands == null) hands = FindAnyObjectByType<EyeHandTracker>();
+        if (cameraFeed == null) cameraFeed = FindAnyObjectByType<EyeCameraFeed>();
         Build();
     }
 
@@ -105,6 +116,7 @@ public class XrealHud : MonoBehaviour
         soundIcon = Icon("Sound", leftColumn, HudIcons.Speaker, out soundSlash);
         micIcon = Icon("Mic", leftColumn, HudIcons.Mic, out micSlash);
         handIcon = Icon("Hand gestures", leftColumn, HudIcons.Hand, out handSlash);
+        cameraIcon = Icon("Camera", leftColumn, HudIcons.Camera, out cameraSlash);
 
         // Top centre: battery, connection, activity in one row
         topRow = NewRect("Robot status", canvasRect);
@@ -153,6 +165,8 @@ public class XrealHud : MonoBehaviour
         SetIcon(soundIcon, soundSlash, SoundOn);
         SetIcon(micIcon, micSlash, voice != null && voice.IsListening && voice.CommandsEnabled);
         SetIcon(handIcon, handSlash, hands != null && hands.IsRunning);
+        // Camera window shown (glasses or Heracles camera); off after "camera off"
+        SetIcon(cameraIcon, cameraSlash, cameraFeed != null && cameraFeed.CurrentView != EyeCameraFeed.View.Off);
 
         // Robot status
         var state = robot != null ? robot.State : HeraclesBluetooth.LinkState.NotConnected;
@@ -215,8 +229,10 @@ public class XrealHud : MonoBehaviour
         canvasRect.localScale = Vector3.one * scale;
         if (canvasRect.sizeDelta != size) canvasRect.sizeDelta = size;
 
-        leftColumn.anchoredPosition = new Vector2(size.x * margin, 0f);
-        topRow.anchoredPosition = new Vector2(0f, -size.y * margin);
+        // Placement and size are applied every frame, so they can be tuned live in the Inspector
+        leftColumn.anchoredPosition = new Vector2(size.x * sideMargin, size.y * iconsRaise);
+        topRow.anchoredPosition = new Vector2(0f, -size.y * topMargin);
+        leftColumn.localScale = topRow.localScale = Vector3.one * hudScale;
     }
 
     // ---------------------------------------------------------------- helpers

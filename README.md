@@ -10,7 +10,7 @@ AAU Medialogy semester project: an AR interface on XREAL glasses for commanding 
 - **Hand gestures** (`HandGestureCommands`): an open hand moved up makes Heracles stand, moved down makes it sit. Hand tracking always uses the glasses' own camera, also when the camera window shows the Heracles camera or is off.
 - **Heracles camera**: an OpenMV H7 (a unit of its own, not wired to the robot) sends JPEG frames over UART to an ATOM Matrix, which serves an MJPEG stream on its own Wi-Fi ("OpenMV-Cam", `http://192.168.4.1/`). Connect the phone to that Wi-Fi and say "camera heracles".
 - **Heracles (robot dog) over Bluetooth**: "up" makes Heracles stand (`<S>`), "sit" / "down" makes it sit (`<D>`). The phone / Beam Pro connects to Heracles' HC-06 module; pair it once in Android's Bluetooth settings (PIN usually 1234). The connection state is shown under the voice indicator.
-- **HUD** (`XrealHud`): icons on the left for app sound, microphone and hand gestures (white = on, red with a slash = off). At the top centre: Heracles' battery percent, the Bluetooth connection and what Heracles is doing (sits / stands up / stands / sits down). Heracles measures its battery on A8 and sends `<B:72>` / `<A:STANDING>` frames back every 3 s (see HeraclesBrain/CLAUDE.md).
+- **HUD** (`XrealHud`): icons on the left for app sound, microphone, hand gestures and the camera window (white = on, red with a slash = off). At the top centre: Heracles' battery percent, the Bluetooth connection and what Heracles is doing (sits / stands up / stands / sits down). Heracles measures its battery on A8 and sends `<B:72>` / `<A:STANDING>` frames back every 3 s (see HeraclesBrain/CLAUDE.md).
 
 ## Key scripts
 
@@ -26,6 +26,27 @@ AAU Medialogy semester project: an AR interface on XREAL glasses for commanding 
 | `Assets/Scripts/HandGestureCommands.cs` | Hand up / down (open hand) → Heracles stands / sits. Created automatically if not in the scene |
 | `Assets/Scripts/MjpegStreamClient.cs` | Reads the ATOM's MJPEG stream on a background thread and reconnects by itself |
 | `Assets/Scripts/Editor/VoiceCommandsAndroidManifest.cs` | Adds `RECORD_AUDIO`, `BLUETOOTH_CONNECT` and the speech-service `<queries>` entry to the Android manifest at build time |
+
+## Changing the HUD's position and size
+
+The HUD is the `XrealHud` component on the **Heracles Systems** object in `Assets/Scenes/EyeFeed.unity`. Select it and change these fields in the Inspector:
+
+| Field | What it does | Default |
+|---|---|---|
+| `Distance` | How far in front of the eyes the HUD floats (meters). Further away = the HUD looks smaller and the edges come closer to the middle | 2.5 (scene) |
+| `Side Margin` | Gap between the left icons and the left edge of the view, as a fraction of the view width. **Smaller = icons further out (wider HUD)** | 0.035 |
+| `Top Margin` | Gap between the robot status row (battery, Bluetooth, activity) and the top edge, as a fraction of the view height. **Smaller = higher up** | 0.035 |
+| `Icons Raise` | Moves the left icons up (positive) or down (negative), as a fraction of the view height. 0 = centred vertically | 0.05 |
+| `Hud Scale` | Size of the whole HUD (icons and text). 1 = normal, 1.2 = 20 % bigger | 1 |
+| `Icon Size` / `Font Size` | Base size of the icons and the status text, in millimeters as seen at 2 m | 60 / 32 (scene) |
+| `Vertical Fov Override` | The glasses' vertical field of view in degrees, used to find the edges of the view. 0 = read it from the camera | 0 |
+
+Tips:
+- Everything except `Icon Size` and `Font Size` updates live: press Play (or run on the glasses), adjust the fields and watch the HUD move. Unity forgets changes made in Play mode when you stop, so write the values down (or right-click the component → Copy Component, stop, then Paste Component Values).
+- `Icon Size` and `Font Size` are only read when the HUD is built at startup; use `Hud Scale` to try sizes live.
+- Margins below about 0.02 can put the HUD where the glasses' image is blurry or cut off at the edges.
+- The values saved in the scene win over the defaults in `XrealHud.cs`. If the HUD isn't in the scene, it is created at startup with the code defaults.
+- The camera window has its own position and size: see `CornerWindow` (placement, `Width Of View`, `Distance`, `Margin`) on the Canvas object.
 
 ## Setup
 
