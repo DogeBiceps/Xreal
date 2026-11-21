@@ -100,6 +100,11 @@ public class VoiceCommands : MonoBehaviour
     /// <summary>True while the speech recognizer is running (mic on). False in the Editor and after a fatal error.</summary>
     public bool IsListening { get; private set; }
 
+    /// <summary>True while listening is paused by PauseListening (e.g. while a spoken confirmation plays).</summary>
+    public bool IsPaused => Time.time < pausedUntil;
+
+    private float pausedUntil = -1f; // Time.time
+
     private readonly ConcurrentQueue<Action> mainThread = new ConcurrentQueue<Action>();
     private string[][] commandWords; // commands split into words, built on first use
     private string idleText = "listening…";
@@ -127,6 +132,7 @@ public class VoiceCommands : MonoBehaviour
     private Listener listener;
     private bool onDevice;
     private float restartAt = -1f;
+    private bool resumeAfterPause;        // start listening again when the pause is over
     private float fallbackAt = -1f;       // switch from on-device to a service recognizer at this time
     private float readyDeadline = -1f;    // startListening must reach onReadyForSpeech before this
     private bool modelDownloadRequested;
@@ -222,6 +228,12 @@ public class VoiceCommands : MonoBehaviour
         if (restartAt > 0f && Time.time >= restartAt)
         {
             restartAt = -1f;
+            if (IsPaused) resumeAfterPause = true; // wait until the voice line is done
+            else StartListening();
+        }
+        if (resumeAfterPause && !IsPaused)
+        {
+            resumeAfterPause = false;
             StartListening();
         }
         if (fallbackAt > 0f && Time.time >= fallbackAt)
@@ -398,9 +410,28 @@ public class VoiceCommands : MonoBehaviour
         return true;
     }
 
+    /// <summary>
+    /// Stops listening for a while, e.g. while a spoken confirmation plays, then resumes by itself.
+    /// Otherwise the recognizer restarts the microphone in the middle of the clip (Android then switches
+    /// the glasses' audio, which makes the clip glitch), and it could hear "Going Up" / "Going Down"
+    /// from the speakers as new commands.
+    /// </summary>
+    public void PauseListening(float seconds)
+    {
+        pausedUntil = Mathf.Max(pausedUntil, Time.time + seconds);
+#if UNITY_ANDROID && !UNITY_EDITOR
+        if (recognizer == null) return;
+        restartAt = -1f;
+        readyDeadline = -1f;
+        resumeAfterPause = true;
+        RunOnUi(() => recognizer?.Call("cancel"));
+#endif
+    }
+
     // Called on the main thread with the recognizer's hypotheses
     private void HandleHypotheses(List<string> hypotheses, bool isFinal)
     {
+        if (IsPaused) return; // heard while a voice line plays: probably the app's own voice
         if (hypotheses.Count > 0 && !string.IsNullOrEmpty(hypotheses[0])) lastHeard = hypotheses[0];
         if (hypotheses.Count > 0)
             Debug.Log($"[VoiceCommands] {(isFinal ? "Final" : "Partial")}: {string.Join(" | ", hypotheses)}");
@@ -604,6 +635,14 @@ public class VoiceCommands : MonoBehaviour
     // Called on the main thread
     private void HandleError(int code)
     {
+        // Errors right after PauseListening's cancel() aren't real problems; just resume after the pause
+        if (IsPaused)
+        {
+            readyDeadline = -1f;
+            resumeAfterPause = true;
+            return;
+        }
+
         if (code == 7) noMatchCount++;
         else if (code != 6) lastError = code.ToString();
         if (code != 7 && code != 6) Debug.LogWarning($"[VoiceCommands] Recognizer error {code}");

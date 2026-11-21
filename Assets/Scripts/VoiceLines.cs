@@ -34,6 +34,13 @@ public class VoiceLines : MonoBehaviour
     [Tooltip("Wait a moment at startup so the glasses' display and audio are ready")]
     [SerializeField] private float startupDelay = 1.5f;
 
+    [Tooltip("Pause speech recognition while a line plays. Restarting the microphone mid-line makes Android " +
+             "switch the glasses' audio (the line glitches), and the app could hear its own \"Going Up\" as a command.")]
+    [SerializeField] private bool pauseListeningWhilePlaying = true;
+
+    [Tooltip("Seconds between stopping the microphone and starting the line, so the audio has switched back first")]
+    [SerializeField, Range(0f, 0.5f)] private float micReleaseDelay = 0.1f;
+
     [Tooltip("Voice command → clip name")]
     [SerializeField] private Line[] commandLines =
     {
@@ -64,6 +71,7 @@ public class VoiceLines : MonoBehaviour
 
     private readonly Dictionary<string, AudioClip> byName = new Dictionary<string, AudioClip>(StringComparer.OrdinalIgnoreCase);
     private AudioSource source;
+    private Coroutine pending; // a line waiting for micReleaseDelay
     private VoiceCommands voice;
     private HeraclesBluetooth robot;
     private XrealHud hud;
@@ -88,6 +96,11 @@ public class VoiceLines : MonoBehaviour
             if (c != null) byName[c.name] = c;
         if (byName.Count == 0)
             Debug.LogWarning("[VoiceLines] No clips found. In the Editor, run Tools → Refresh Voice Lines, then build again.");
+
+        // Load (decompress) every clip now. Otherwise each clip is loaded the first time it plays,
+        // which can make that line start late or stutter.
+        foreach (var c in byName.Values)
+            if (c.loadState == AudioDataLoadState.Unloaded) c.LoadAudioData();
 
         EnsureAudioListener();
 
@@ -193,11 +206,27 @@ public class VoiceLines : MonoBehaviour
             return;
         }
         source.Stop();
+        if (pending != null) StopCoroutine(pending);
+
+        float delay = 0f;
+        if (pauseListeningWhilePlaying && voice != null)
+        {
+            // Microphone off for the whole line (plus a little), then it restarts by itself
+            voice.PauseListening(micReleaseDelay + clip.length + 0.3f);
+            delay = micReleaseDelay;
+        }
+        pending = StartCoroutine(PlayAfter(clip, delay, ignoreMute));
+    }
+
+    private IEnumerator PlayAfter(AudioClip clip, float delay, bool ignoreMute)
+    {
+        if (delay > 0f) yield return new WaitForSecondsRealtime(delay);
+        pending = null;
         source.ignoreListenerPause = ignoreMute; // lets "Sound Off" finish after app sound is paused
         source.clip = clip;
         source.volume = volume;
         source.Play();
-        Debug.Log($"[VoiceLines] Playing \"{clipName}\"");
+        Debug.Log($"[VoiceLines] Playing \"{clip.name}\"");
     }
 
 }
