@@ -66,6 +66,12 @@ public class EyeCameraFeed : MonoBehaviour
     /// </summary>
     public bool ShowsGlassesCamera => view == View.Glasses && DebugVisible;
 
+    /// <summary>
+    /// True when the camera window is actually visible: the Heracles camera, or the glasses' camera
+    /// in testing mode. False when it's off, or set to the glasses' camera outside testing mode.
+    /// </summary>
+    public bool IsWindowVisible => view == View.Heracles || ShowsGlassesCamera;
+
     private bool DebugVisible => voice != null && voice.DebugVisible;
 
     /// <summary>Latest Y, U, V plane textures from the XREAL Eye (null until the camera delivers frames).</summary>
@@ -162,7 +168,7 @@ public class EyeCameraFeed : MonoBehaviour
     // The glasses' camera keeps running either way, for hand tracking.
     private void UpdateVisibility()
     {
-        bool visible = view == View.Heracles || (view == View.Glasses && DebugVisible);
+        bool visible = IsWindowVisible;
         if (display.gameObject.activeSelf != visible) display.gameObject.SetActive(visible);
     }
 

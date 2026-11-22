@@ -165,8 +165,9 @@ public class XrealHud : MonoBehaviour
         SetIcon(soundIcon, soundSlash, SoundOn);
         SetIcon(micIcon, micSlash, voice != null && voice.IsListening && voice.CommandsEnabled);
         SetIcon(handIcon, handSlash, hands != null && hands.IsRunning);
-        // Camera window shown (glasses or Heracles camera); off after "camera off"
-        SetIcon(cameraIcon, cameraSlash, cameraFeed != null && cameraFeed.CurrentView != EyeCameraFeed.View.Off);
+        // On only while the camera window is actually visible (so it starts off: at startup the window
+        // is set to the glasses' camera, which stays hidden outside testing mode)
+        SetIcon(cameraIcon, cameraSlash, cameraFeed != null && cameraFeed.IsWindowVisible);
 
         // Robot status
         var state = robot != null ? robot.State : HeraclesBluetooth.LinkState.NotConnected;
