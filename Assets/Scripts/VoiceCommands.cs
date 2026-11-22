@@ -126,7 +126,7 @@ public class VoiceCommands : MonoBehaviour
     private string[][] commandWords; // commands split into words, built on first use
     private string idleText = "listening…";
     private float flashStart = -100f;
-    private bool firedThisUtterance;
+    private int consumedWords; // words of the current sentence already used for a command (each fires once)
     private string flashText = "";
 #if UNITY_EDITOR
     private bool editorHandOn = true;
@@ -363,29 +363,34 @@ public class VoiceCommands : MonoBehaviour
     }
 
     /// <summary>
-    /// Returns the first command (word or phrase) found in any of the hypotheses, or null.
-    /// Common mishearings are fixed first ("mike on" → "mic on", "hands of" → "hand off").
+    /// Returns the first command (word or phrase) found in the hypothesis at or after word fromWord,
+    /// or null. endWord is the index just after the command. Common mishearings are fixed first
+    /// ("mike on" → "mic on", "hands of" → "hand off").
     /// </summary>
-    private string FindCommand(List<string> hypotheses)
+    private string FindCommand(string hypothesis, int fromWord, out int endWord, out bool atEnd)
     {
         BuildCommandWords();
+        endWord = fromWord;
+        atEnd = false;
+        if (string.IsNullOrEmpty(hypothesis)) return null;
 
-        foreach (var h in hypotheses)
+        var words = hypothesis.ToLowerInvariant().Split(WordSeparators, StringSplitOptions.RemoveEmptyEntries);
+        for (int i = 0; i < words.Length; i++)
+            if (Aliases.TryGetValue(words[i], out var fixedWord)) words[i] = fixedWord;
+
+        for (int start = Mathf.Max(0, fromWord); start < words.Length; start++)
         {
-            if (string.IsNullOrEmpty(h)) continue;
-            var words = h.ToLowerInvariant().Split(WordSeparators, StringSplitOptions.RemoveEmptyEntries);
-            for (int i = 0; i < words.Length; i++)
-                if (Aliases.TryGetValue(words[i], out var fixedWord)) words[i] = fixedWord;
-
-            for (int start = 0; start < words.Length; start++)
+            int best = -1;
+            for (int c = 0; c < commandWords.Length; c++)
             {
-                int best = -1;
-                for (int c = 0; c < commandWords.Length; c++)
-                {
-                    if (best >= 0 && commandWords[c].Length <= commandWords[best].Length) continue;
-                    if (MatchesAt(words, start, commandWords[c])) best = c;
-                }
-                if (best >= 0) return commands[best].ToLowerInvariant();
+                if (best >= 0 && commandWords[c].Length <= commandWords[best].Length) continue;
+                if (MatchesAt(words, start, commandWords[c])) best = c;
+            }
+            if (best >= 0)
+            {
+                endWord = start + commandWords[best].Length;
+                atEnd = endWord == words.Length;
+                return commands[best].ToLowerInvariant();
             }
         }
         return null;
@@ -422,40 +427,50 @@ public class VoiceCommands : MonoBehaviour
 #endif
     }
 
-    // Called on the main thread with the recognizer's text for the current utterance
-    private void HandleHypotheses(List<string> hypotheses, bool isFinal)
+    // Called on the main thread with the recognizer's text for the current sentence.
+    // The recognizer sends the whole sentence so far each time ("mic", "mic on", "mic on", …), and
+    // after a pause it carries on with the same sentence, so each command in it fires only once:
+    // consumedWords marks how far the sentence has been used.
+    private void HandleHypotheses(string text, bool isFinal)
     {
-        if (IsPaused) return; // heard while a voice line plays: probably the app's own voice
-        bool hasText = hypotheses.Count > 0 && !string.IsNullOrEmpty(hypotheses[0]);
-        if (hasText)
+        if (IsPaused)
         {
-            lastHeard = hypotheses[0];
-            if (utteranceStart < 0f) utteranceStart = Time.realtimeSinceStartup;
-            Debug.Log($"[VoiceCommands] {(isFinal ? "Final" : "Partial")}: {string.Join(" | ", hypotheses)}");
+            // Heard while a voice line plays (probably the app's own voice): ignore, but a finished
+            // sentence still starts a new one
+            if (isFinal) ResetSentence();
+            return;
         }
 
-        if (!firedThisUtterance && hasText)
+        bool hasText = !string.IsNullOrEmpty(text);
+        if (hasText)
         {
-            string command = FindCommand(hypotheses);
-            // A partial "camera" could still become "camera on": wait unless the utterance is over
-            if (command != null && (isFinal || !IsPrefixOfLongerCommand(command)))
+            lastHeard = text;
+            if (utteranceStart < 0f) utteranceStart = Time.realtimeSinceStartup;
+            Debug.Log($"[VoiceCommands] {(isFinal ? "Final" : "Partial")}: {text}");
+
+            // Every command after the used part fires, in order ("mic on testing on" → both)
+            while (true)
             {
-                firedThisUtterance = true;
+                string command = FindCommand(text, consumedWords, out int end, out bool atEnd);
+                if (command == null) break;
+                // A partial "camera" at the very end could still become "camera on": wait for more
+                if (!isFinal && atEnd && IsPrefixOfLongerCommand(command)) break;
+
+                consumedWords = end;
                 if (utteranceStart >= 0f) lastLatencyMs = Mathf.RoundToInt((Time.realtimeSinceStartup - utteranceStart) * 1000f);
                 Fire(command);
             }
-            else if (command == null && isFinal)
-            {
-                noMatchCount++; // said something, but not a command ("[unk]")
-            }
+
+            if (isFinal && consumedWords == 0) noMatchCount++; // said something, but not a command ("[unk]")
         }
 
-        if (isFinal)
-        {
-            // The utterance is over: the next one may fire again
-            firedThisUtterance = false;
-            utteranceStart = -1f;
-        }
+        if (isFinal) ResetSentence();
+    }
+
+    private void ResetSentence()
+    {
+        consumedWords = 0;
+        utteranceStart = -1f;
     }
 
     // ---------------------------------------------------------------- Vosk (Android)
@@ -520,8 +535,7 @@ public class VoiceCommands : MonoBehaviour
             if (listener == null) listener = new VoskListener(this);
             bool started = speechService.Call<bool>("startListening", listener);
             IsListening = started;
-            firedThisUtterance = false;
-            utteranceStart = -1f;
+            ResetSentence();
             lastError = started ? "" : "mic busy";
             SetIdle(started ? "listening…" : "mic busy");
             if (!started)
@@ -567,11 +581,9 @@ public class VoiceCommands : MonoBehaviour
         nativePaused = paused;
         try { speechService.Call("setPause", paused); }
         catch (Exception e) { Debug.LogWarning("[VoiceCommands] setPause failed: " + e.Message); }
-        if (!paused)
-        {
-            firedThisUtterance = false;
-            utteranceStart = -1f;
-        }
+        // Note: resuming does NOT start a new sentence. The recognizer carries on with the sentence it
+        // was in before the pause, and its commands have already fired (that was the "mic on, mic on,
+        // mic on" bug).
     }
 
     /// <summary>
@@ -602,7 +614,7 @@ public class VoiceCommands : MonoBehaviour
     {
         var m = JsonText.Match(json ?? "");
         string text = m.Success ? m.Groups[1].Value.Replace("[unk]", "").Trim() : "";
-        HandleHypotheses(new List<string> { text }, isFinal);
+        HandleHypotheses(text, isFinal);
     }
 
     private void OnApplicationPause(bool paused)
