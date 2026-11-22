@@ -44,3 +44,7 @@ Thumbs.db
 # ---- XREAL SDK tarball (248 MB, over GitHub's 100 MB limit) ----
 # Download XREAL SDK for Unity 3.1.0 and place it at Packages/com.xreal.xr.tar.gz
 /Packages/com.xreal.xr.tar.gz
+
+# ---- Vosk speech model (~40 MB): each Editor offers to download it (Tools > Voice > Download Vosk Model) ----
+/Assets/StreamingAssets/vosk-model-en/
+/Assets/StreamingAssets/vosk-model-en.meta
