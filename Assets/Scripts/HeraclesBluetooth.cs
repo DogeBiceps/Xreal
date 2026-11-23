@@ -68,10 +68,9 @@ public class HeraclesBluetooth : MonoBehaviour
     [Tooltip("Which spoken word triggers which trick. The words must also be in VoiceCommands' command list.")]
     [SerializeField] private VoiceMapping[] mappings =
     {
-        new VoiceMapping("up", Command.Stand),
-        new VoiceMapping("sit", Command.Sit),
-        new VoiceMapping("down", Command.Sit),
-        new VoiceMapping("forward", Command.Walk),
+        new VoiceMapping("stand up", Command.Stand),
+        new VoiceMapping("get down", Command.Sit),
+        new VoiceMapping("go forward", Command.Walk),
         new VoiceMapping("stop", Command.Stop),
     };
 
@@ -115,8 +114,10 @@ public class HeraclesBluetooth : MonoBehaviour
 
     private IEnumerator Start()
     {
-        // The scene keeps its own saved copy of the mappings, so add new default words if missing
-        EnsureMapping("forward", Command.Walk);
+        // The scene keeps its own saved copy of the mappings: rename old words ("up" → "stand up")
+        // and add new default words if missing
+        MigrateMappings();
+        EnsureMapping("go forward", Command.Walk);
         EnsureMapping("stop", Command.Stop);
 
         if (voice == null) voice = FindAnyObjectByType<VoiceCommands>();
@@ -187,6 +188,30 @@ public class HeraclesBluetooth : MonoBehaviour
             }
         }
     }
+
+    // Renames old words in the saved mappings ("up" → "stand up", see VoiceCommands.CurrentWord),
+    // drops removed ones ("sit") and duplicates
+    private void MigrateMappings()
+    {
+        if (mappings == null) return;
+        var list = new System.Collections.Generic.List<VoiceMapping>();
+        bool changed = false;
+        foreach (var m in mappings)
+        {
+            if (m == null) continue;
+            string w = VoiceCommands.CurrentWord(m.word);
+            if (w == null) { changed = true; continue; } // removed word
+            if (w != m.word) { m.word = w; changed = true; }
+            if (list.Exists(x => x.word == w)) { changed = true; continue; }
+            list.Add(m);
+        }
+        if (changed) mappings = list.ToArray();
+    }
+
+#if UNITY_EDITOR
+    // Also renames them in the Inspector, so saving the scene stores the new words
+    private void OnValidate() => MigrateMappings();
+#endif
 
     private void EnsureMapping(string word, Command command)
     {

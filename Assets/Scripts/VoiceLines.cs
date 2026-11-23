@@ -11,7 +11,7 @@ using UnityEngine;
 ///   "hand on" / "hand off"     → "Hands on" / "Hands off"
 ///   "camera on" / "camera off" → "Camera on" / "Camera Off"
 ///   "sound on" / "sound off"   → "Sound On" / "Sound Off"   (also switches app sound on / off)
-///   Heracles walks / stops     → "Going Forward" / "Stopping"  (voice "forward" / "stop")
+///   Heracles walks / stops     → "Going Forward" / "Stopping"  (voice "go forward" / "stop")
 ///
 /// Clips are matched by file name (case doesn't matter), so a clip can be replaced by dropping in a
 /// new file with the same name. While app sound is off (HUD speaker icon), nothing is played,
@@ -52,7 +52,7 @@ public class VoiceLines : MonoBehaviour
         new Line("camera off", "Camera Off"),
         new Line("sound on", "Sound On"),
         new Line("sound off", "Sound Off"),
-        new Line("forward", "Going Forward"),
+        new Line("go forward", "Going Forward"),
         new Line("stop", "Stopping"),
     };
 
@@ -172,7 +172,7 @@ public class VoiceLines : MonoBehaviour
             return;
         }
         // Robot commands get their line from OnRobotCommand (so gestures and UI buttons get one too)
-        if (command == "forward" || command == "stop") return;
+        if (command == "go forward" || command == "stop") return;
 
         string clip = ClipFor(command);
         if (clip != null) Play(clip);

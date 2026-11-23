@@ -16,8 +16,10 @@ using UnityEngine.InputSystem;
 /// <summary>
 /// Listens for voice commands with Vosk, an offline speech recognizer, and flashes a head-locked
 /// indicator when one is heard.
-///   "up" / "sit" / "down"  → HeraclesBluetooth makes the robot stand / sit
-///   "forward" / "stop"     → HeraclesBluetooth makes the robot walk / stop
+///   "stand up" / "get down" → HeraclesBluetooth makes the robot stand / sit
+///   "go forward" / "stop"  → HeraclesBluetooth makes the robot walk / stop
+///   (Two-word commands are much harder to mishear than "up" / "down" / "forward" / "sit". Old words
+///    saved in the scene are renamed or removed automatically, see RenamedCommands / RemovedCommands.)
 ///   "mic off" / "mic on"   → handled here: while off, every command except "mic on" is ignored
 ///   "hand off" / "hand on" → EyeHandTracker stops / starts hand tracking
 ///   "camera glasses" / "camera heracles" / "camera off" / "camera on" / "switch camera" → EyeCameraFeed changes the camera window
@@ -42,7 +44,7 @@ using UnityEngine.InputSystem;
 /// and the indicator text is created in front of the Main Camera. Add the component yourself to
 /// change its settings or to hook the onUp / onDown events.
 ///
-/// In the Editor there is no recognizer; press U / S / D for up / sit / down,
+/// In the Editor there is no recognizer; press U / D for stand up / get down,
 /// M to switch the mic on / off, H to switch hand gestures on / off, C to switch camera, X for camera off / on
 /// and G for testing on / off.
 /// </summary>
@@ -53,7 +55,7 @@ public class VoiceCommands : MonoBehaviour
              "Other scripts add their own words at startup (HeraclesBluetooth, EyeHandTracker, EyeCameraFeed), so they work even if missing here.")]
     [SerializeField] private string[] commands =
     {
-        "up", "sit", "down", "mic on", "mic off", "hand on", "hand off",
+        "stand up", "get down", "mic on", "mic off", "hand on", "hand off",
         "camera glasses", "camera heracles", "camera off", "camera on", "switch camera",
         "testing on", "testing off",
     };
@@ -75,6 +77,46 @@ public class VoiceCommands : MonoBehaviour
     };
 
     private static readonly char[] WordSeparators = { ' ', ',', '.', '!', '?', '-' };
+
+    // Old command words → their replacements. Lists saved in the scene (here and in HeraclesBluetooth)
+    // still hold the old words, so they're renamed when loaded.
+    private static readonly Dictionary<string, string> RenamedCommands = new Dictionary<string, string>
+    {
+        { "up", "stand up" }, { "down", "get down" }, { "forward", "go forward" },
+    };
+
+    // Old command words that are no longer used at all (too easy to mishear)
+    private static readonly HashSet<string> RemovedCommands = new HashSet<string> { "sit" };
+
+    /// <summary>
+    /// The current name of a command word ("up" → "stand up"), or null if the word was removed ("sit").
+    /// Other words are returned as they are.
+    /// </summary>
+    public static string CurrentWord(string word)
+    {
+        string w = word?.Trim().ToLowerInvariant();
+        if (w == null || RemovedCommands.Contains(w)) return null;
+        return RenamedCommands.TryGetValue(w, out var renamed) ? renamed : w;
+    }
+
+    // Renames old words in the saved list and drops duplicates
+    private void MigrateCommands()
+    {
+        var list = new List<string>();
+        foreach (var c in commands)
+        {
+            string w = CurrentWord(c);
+            if (!string.IsNullOrEmpty(w) && !list.Contains(w)) list.Add(w);
+        }
+        if (list.Count == commands.Length && list.TrueForAll(w => Array.IndexOf(commands, w) >= 0)) return;
+        commands = list.ToArray();
+        commandWords = null;
+    }
+
+#if UNITY_EDITOR
+    // Also renames them in the Inspector, so saving the scene stores the new words
+    private void OnValidate() => MigrateCommands();
+#endif
 
     [Tooltip("Folder in Assets/StreamingAssets that holds the Vosk model (with a 'uuid' file)")]
     [SerializeField] private string modelFolder = "vosk-model-en";
@@ -98,7 +140,7 @@ public class VoiceCommands : MonoBehaviour
     public UnityEvent onUp = new UnityEvent();
     public UnityEvent onDown = new UnityEvent();
 
-    /// <summary>Raised on the main thread with the command ("up", "sit", "hand off", …). Not raised while the mic is off.</summary>
+    /// <summary>Raised on the main thread with the command ("stand up", "get down", "hand off", …). Not raised while the mic is off.</summary>
     public event Action<string> OnCommand;
 
     /// <summary>False after "mic off": commands are ignored until "mic on".</summary>
@@ -165,6 +207,7 @@ public class VoiceCommands : MonoBehaviour
 
     private void Awake()
     {
+        MigrateCommands();
         AddCommands("mic on", "mic off", "testing on", "testing off"); // handled here, so always needed
     }
 
@@ -194,7 +237,7 @@ public class VoiceCommands : MonoBehaviour
             Permission.RequestUserPermission(Permission.Microphone, callbacks);
         }
 #else
-        SetIdle("editor: U / S / D, M = mic, H = hand, C / X = camera");
+        SetIdle("editor: U / D, M = mic, H = hand, C / X = camera");
 #endif
     }
 
@@ -239,9 +282,8 @@ public class VoiceCommands : MonoBehaviour
         var kb = Keyboard.current;
         if (kb != null)
         {
-            if (kb.uKey.wasPressedThisFrame) Fire("up");
-            if (kb.sKey.wasPressedThisFrame) Fire("sit");
-            if (kb.dKey.wasPressedThisFrame) Fire("down");
+            if (kb.uKey.wasPressedThisFrame) Fire("stand up");
+            if (kb.dKey.wasPressedThisFrame) Fire("get down");
             if (kb.mKey.wasPressedThisFrame) Fire(CommandsEnabled ? "mic off" : "mic on");
             if (kb.hKey.wasPressedThisFrame)
             {
@@ -303,7 +345,7 @@ public class VoiceCommands : MonoBehaviour
         var list = new List<string>(commands);
         foreach (var w in words)
         {
-            string word = w?.Trim().ToLowerInvariant();
+            string word = CurrentWord(w);
             if (string.IsNullOrEmpty(word)) continue;
             bool found = false;
             foreach (var c in list)
@@ -343,14 +385,15 @@ public class VoiceCommands : MonoBehaviour
         LastCommandTime = Time.time;
         Debug.Log($"[VoiceCommands] Command: {command}");
 
-        flashText = command == "up" ? "▲ UP"
-            : command == "down" ? "▼ DOWN"
-            : command == "sit" ? "▼ SIT"
+        flashText = command == "stand up" ? "▲ STAND UP"
+            : command == "get down" ? "▼ GET DOWN"
+            : command == "go forward" ? "► GO FORWARD"
+            : command == "stop" ? "■ STOP"
             : command.ToUpperInvariant();
         flashStart = Time.time;
 
-        if (command == "up") onUp.Invoke();
-        else if (command == "down") onDown.Invoke();
+        if (command == "stand up") onUp.Invoke();
+        else if (command == "get down") onDown.Invoke();
         OnCommand?.Invoke(command);
     }
 
