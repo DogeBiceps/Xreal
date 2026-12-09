@@ -1,0 +1,24 @@
+<template>
+  <style>
+    @font-face { font-family: 'Space Grotesk'; font-weight: 300 700; font-style: normal; src: url('assets/fonts/space-grotesk-latin-var.woff2') format('woff2'); }
+    @font-face { font-family: 'Inter'; font-weight: 100 900; font-style: normal; src: url('assets/fonts/inter-latin-var.woff2') format('woff2'); }
+    #root { position: absolute; inset: 0; background: #0f1216; }
+  </style>
+  <div id="root" data-composition-id="title" data-width="1920" data-height="1080">
+    <!-- Figma export: footage/title-card-html/Titel.dc.html — markup and inline styles kept as exported; ids added for the reveal -->
+    <div id="tc-frame" style="width:1920px;height:1080px;box-sizing:border-box;background:#0f1216;color:#f4f5f6;font-family:Inter,sans-serif;display:flex;flex-direction:column;justify-content:center;padding:0 160px;gap:44px">
+      <h1 style="font-family:'Space Grotesk',sans-serif;font-weight:700;margin:0;font-size:130px;line-height:1.08"><span id="tc-l1">Hands full.</span><br><span id="tc-l2">Space too tight.</span></h1>
+      <div id="tc-rule" style="width:160px;height:10px;background:#ffb020"></div>
+      <p id="tc-sub" style="font-family:'Space Grotesk',sans-serif;font-weight:700;margin:0;font-size:68px;color:#ffb020">Heracles goes in. You see it all.</p>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#tc-l1", { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "power2.out" }, 0.3);
+    tl.fromTo("#tc-l2", { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "power2.out" }, 1.1);
+    tl.fromTo("#tc-rule", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.6, ease: "power2.inOut" }, 2.0);
+    tl.fromTo("#tc-sub", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.7, ease: "power2.out" }, 2.4);
+    tl.fromTo("#tc-frame", { scale: 1 }, { scale: 1.015, duration: 5.0, ease: "none" }, 0);
+    window.__timelines["title"] = tl;
+  </script>
+</template>

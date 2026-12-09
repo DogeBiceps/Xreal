@@ -1,0 +1,94 @@
+<template>
+  <style>
+    @font-face { font-family: 'Space Grotesk'; font-weight: 300 700; font-style: normal; src: url('assets/fonts/space-grotesk-latin-var.woff2') format('woff2'); }
+    @font-face { font-family: 'Inter'; font-weight: 100 900; font-style: normal; src: url('assets/fonts/inter-latin-var.woff2') format('woff2'); }
+    #root { position: absolute; inset: 0; }
+    #hud-stage { position: absolute; inset: 0; background: #0f1216; font-family: Inter, sans-serif; color: #f4f5f6; }
+    /* left: the worn test clip (portrait source, shown whole) */
+    #hud-clip-panel { position: absolute; left: 100px; top: 90px; width: 506px; height: 900px; border-radius: 20px; overflow: hidden; background: #000; border: 2px solid #2a2f36; }
+    #hud-clip-panel video { position: absolute; left: 0; top: 0; width: 506px; height: 900px; object-fit: contain; }
+    #hud-clip-tag { position: absolute; left: 124px; top: 108px; z-index: 5; font-size: 28px; font-weight: 500; color: #f4f5f6; background: rgba(15,18,22,0.82); padding: 8px 14px; border-radius: 10px; }
+    /* right: the HUD seen through the glasses, the hero */
+    #hud-view { position: absolute; left: 660px; top: 170px; width: 1200px; height: 675px; border-radius: 18px; overflow: hidden; border: 2px solid #2a2f36; background: #000; }
+    #hud-img { position: absolute; left: 0; top: 0; width: 1200px; height: 675px; object-fit: contain; }
+    /* highlight rings in the HUD's own pixel space (1280x720) scaled to 1200x675 */
+    #hud-marks { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; transform: scale(0.9375); }
+    .hud-ring { position: absolute; border: 4px solid #ffb020; border-radius: 12px; box-shadow: 0 0 24px rgba(255,176,32,0.35); }
+    #hud-ring-speaker { left: 38px; top: 198px; width: 60px; height: 60px; }
+    #hud-ring-battery { left: 410px; top: 14px; width: 146px; height: 48px; }
+    #hud-ring-status { left: 748px; top: 14px; width: 124px; height: 48px; }
+    #hud-ring-feed { left: 772px; top: 183px; width: 466px; height: 354px; border-color: #5cc8ff; box-shadow: 0 0 24px rgba(92,200,255,0.35); }
+    #hud-ring-icons { left: 38px; top: 198px; width: 60px; height: 252px; }
+    .hud-ring, .hud-caption { opacity: 0; }
+    .hud-caption { position: absolute; left: 660px; top: 880px; width: 1200px; font-size: 30px; line-height: 1.35; color: #b8bec6; }
+    .hud-caption b { color: #f4f5f6; font-weight: 500; }
+    #hud-kicker { position: absolute; left: 660px; top: 104px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 40px; color: #f4f5f6; }
+  </style>
+  <div id="root" data-composition-id="hud" data-width="1920" data-height="1080">
+    <div id="hud-stage">
+      <div id="hud-clip-panel">
+        <!-- one source, three windows; muted (the VO is the only sound) -->
+        <video id="hud-v1" class="clip" data-start="0" data-duration="2.8" data-media-start="19.0" data-track-index="1" muted playsinline src="assets/footage/worn-test.mp4"></video>
+        <video id="hud-v2" class="clip" data-start="2.8" data-duration="5.6" data-media-start="27.0" data-track-index="1" muted playsinline src="assets/footage/worn-test.mp4"></video>
+        <video id="hud-v3" class="clip" data-start="8.4" data-duration="6.3" data-media-start="22.0" data-track-index="1" muted playsinline src="assets/footage/worn-test.mp4"></video>
+      </div>
+      <div id="hud-clip-tag">Indoor test session</div>
+
+      <div id="hud-kicker">Through the glasses</div>
+      <div id="hud-view">
+        <img id="hud-img" src="assets/figma/hud-glasses-view.png" alt="The HUD as seen through the XREAL glasses">
+        <div id="hud-marks">
+          <div id="hud-ring-speaker" class="hud-ring"></div>
+          <div id="hud-ring-battery" class="hud-ring"></div>
+          <div id="hud-ring-status" class="hud-ring"></div>
+          <div id="hud-ring-feed" class="hud-ring"></div>
+          <div id="hud-ring-icons" class="hud-ring"></div>
+        </div>
+      </div>
+
+      <div id="hud-cap1" class="hud-caption">Prototype HUD, <b>captured from the glasses</b>.</div>
+      <div id="hud-cap2" class="hud-caption">The robot reports its state back to the glasses <b>every 3 seconds</b>.</div>
+      <div id="hud-cap3" class="hud-caption">Left: <b>sound · microphone · gestures · camera window</b> (white = on, red = off).</div>
+    </div>
+  </div>
+  <script>
+    // Scene starts at global 50.0 s. local = VO word time − 50.0
+    const tl = gsap.timeline({ paused: true });
+    const ease = "power2.out";
+
+    // cross-fade in from the diagram
+    tl.fromTo("#hud-stage", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "sine.inOut" }, 0);
+    tl.fromTo("#hud-view", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.8, ease }, 0.15);
+    tl.fromTo("#hud-kicker", { opacity: 0 }, { opacity: 1, duration: 0.6, ease }, 0.4);
+    tl.fromTo("#hud-clip-tag", { opacity: 0 }, { opacity: 1, duration: 0.6, ease }, 0.6);
+
+    // 51.36 g "spoken confirmation" — speaker icon
+    tl.to("#hud-ring-speaker", { opacity: 1, duration: 0.4, ease }, 1.3);
+    tl.to("#hud-ring-speaker", { opacity: 0, duration: 0.5, ease: "sine.in" }, 4.4);
+    // 52.96 g caption 1 (context the VO does not give)
+    tl.fromTo("#hud-cap1", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease }, 2.9);
+    tl.to("#hud-cap1", { opacity: 0, duration: 0.4 }, 6.0);
+
+    // 54.8 g "battery"
+    tl.to("#hud-ring-battery", { opacity: 1, duration: 0.4, ease }, 4.75);
+    tl.to("#hud-ring-battery", { opacity: 0.35, duration: 0.5 }, 6.0);
+    // 55.92 g "what it's doing"
+    tl.to("#hud-ring-status", { opacity: 1, duration: 0.4, ease }, 5.85);
+    tl.to("#hud-ring-status", { opacity: 0.35, duration: 0.5 }, 7.0);
+    tl.fromTo("#hud-cap2", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease }, 6.4);
+    tl.to("#hud-cap2", { opacity: 0, duration: 0.4 }, 10.0);
+    // 57.04 g "live feed from its camera"
+    tl.to("#hud-ring-feed", { opacity: 1, duration: 0.4, ease }, 6.95);
+
+    // 58.4 g "can see what Heracles sees" — clip cuts to the robot in the room; rings settle
+    tl.to(["#hud-ring-battery", "#hud-ring-status"], { opacity: 0, duration: 0.6 }, 9.6);
+    // 60.4 g icon key
+    tl.to("#hud-ring-icons", { opacity: 0.9, duration: 0.5, ease }, 10.4);
+    tl.fromTo("#hud-cap3", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease }, 10.4);
+
+    // slow push on the HUD across the section
+    tl.fromTo("#hud-img", { scale: 1 }, { scale: 1.02, duration: 14.7, ease: "none" }, 0);
+
+    window.__timelines["hud"] = tl;
+  </script>
+</template>

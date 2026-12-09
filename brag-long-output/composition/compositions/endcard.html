@@ -1,0 +1,29 @@
+<template>
+  <style>
+    @font-face { font-family: 'Space Grotesk'; font-weight: 300 700; font-style: normal; src: url('assets/fonts/space-grotesk-latin-var.woff2') format('woff2'); }
+    @font-face { font-family: 'Inter'; font-weight: 100 900; font-style: normal; src: url('assets/fonts/inter-latin-var.woff2') format('woff2'); }
+    #root { position: absolute; inset: 0; }
+    #end-title, #end-rule, #end-sub, #end-names { opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="endcard" data-width="1920" data-height="1080">
+    <!-- Figma export: footage/3 · End card-html/End.dc.html — markup and inline styles kept as exported; ids added for the reveal -->
+    <div id="end-stage" style="width:1920px;height:1080px;box-sizing:border-box;background:#0f1216;color:#f4f5f6;font-family:Inter,sans-serif;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 160px;gap:44px">
+      <h1 id="end-title" style="font-family:'Space Grotesk',sans-serif;font-weight:700;margin:0;font-size:180px;line-height:1">Heracles</h1>
+      <div id="end-rule" style="width:160px;height:10px;background:#ffb020"></div>
+      <p id="end-sub" style="font-family:'Space Grotesk',sans-serif;font-weight:700;margin:0;font-size:68px;color:#ffb020">Your eyes where you can’t go.</p>
+      <p id="end-names" style="margin:60px 0 0;font-size:34px;color:#b8bec6">Tomas &amp; Oscar&nbsp;</p>
+    </div>
+  </div>
+  <script>
+    // Scene starts at global 64.4 s ("It's a hands-free…"); holds to the last frame (70.784 s)
+    const tl = gsap.timeline({ paused: true });
+    const ease = "power2.out";
+    tl.fromTo("#end-stage", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "sine.inOut" }, 0);
+    tl.fromTo("#end-title", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.8, ease }, 0.3);
+    tl.fromTo("#end-rule", { opacity: 1, scaleX: 0, transformOrigin: "50% 50%" }, { opacity: 1, scaleX: 1, duration: 0.6, ease: "power2.inOut" }, 1.0);
+    tl.fromTo("#end-sub", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.7, ease }, 1.4);
+    tl.fromTo("#end-names", { opacity: 0 }, { opacity: 1, duration: 0.7, ease }, 2.6);
+    tl.fromTo("#end-stage", { scale: 1 }, { scale: 1.015, duration: 6.384, ease: "none" }, 0);
+    window.__timelines["endcard"] = tl;
+  </script>
+</template>
