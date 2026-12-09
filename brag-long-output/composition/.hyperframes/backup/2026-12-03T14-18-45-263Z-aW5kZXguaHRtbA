@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, height=1080">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --ground: #0f1216; --ink: #f4f5f6; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+      #root { width: 100%; height: 100%; position: relative; }
+      #bg { position: absolute; inset: 0; background: var(--ground); }
+    </style>
+  </head>
+  <body>
+    <!-- Length = footage/vo.wav (70.784 s). Every cut follows the VO's word timestamps (footage/transcript.json). -->
+    <div data-hf-id="hf-yyui" id="root" data-composition-id="main" data-start="0" data-duration="70.784" data-width="1920" data-height="1080">
+      <div data-hf-id="hf-2xc0" id="bg"></div>
+
+      <div data-hf-id="hf-rxto" id="title" data-composition-id="title" data-composition-src="compositions/title.html" data-start="0" data-duration="5.0" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:1"></div>
+      <div data-hf-id="hf-dd1c" id="diagram" data-composition-id="diagram" data-composition-src="compositions/diagram.html" data-start="4.6" data-duration="45.9" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:2"></div>
+      <div data-hf-id="hf-ikwv" id="hud" data-composition-id="hud" data-composition-src="compositions/hud.html" data-start="50.0" data-duration="14.7" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:3"></div>
+      <div data-hf-id="hf-5zyt" id="endcard" data-composition-id="endcard" data-composition-src="compositions/endcard.html" data-start="64.4" data-duration="6.384" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:4"></div>
+
+      <audio data-hf-id="hf-1lzb" id="vo" data-start="0" data-duration="70.784" data-track-index="3" data-volume="1" src="assets/vo.wav"></audio>
+      <audio data-hf-id="hf-yp0m" id="bg-music" data-start="0" data-duration="70.784" data-track-index="10" data-volume="0.006026" data-fade-in="1.5" data-fade-out="3" src="assets/music/happy-beats-business-moves-vol-12-by-ende-dot-app.mp3"></audio>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

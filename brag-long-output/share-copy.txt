@@ -1,0 +1,1 @@
+A semester prototype from AAU Medialogy: directing Heracles, a small legged robot, by voice or hand gesture through XREAL glasses, with its battery, status and camera in a heads-up display. Whether it holds up on a real inspection site is the next thing to test.

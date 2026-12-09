@@ -291,9 +291,10 @@ public class EyeCameraFeed : MonoBehaviour
     }
 
     /// <summary>
-    /// The ATOM's Wi-Fi has no internet, so Android keeps sending app traffic over mobile data and
-    /// 192.168.4.1 can't be reached. Binding the app to the Wi-Fi network fixes that. Only this app
-    /// is affected; speech recognition runs in Google's own process and keeps working.
+    /// The ATOM's Wi-Fi ("OpenMV-Cam") has no internet. Android then does not use it as the default
+    /// network for apps, so 192.168.4.1 can't be reached even though the phone is connected.
+    /// Binding the app to the Wi-Fi network fixes that. Only this app is affected; speech
+    /// recognition runs in Google's own process and keeps working.
     /// </summary>
     private static void BindToWifi()
     {

@@ -1,0 +1,1620 @@
+bcaf54da26dda4fabade4795f22ecf92497184c94c4859428ff021960db15c8a
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+<meta name="hf-scene-parts" content="{&quot;shared&quot;:&quot;74fef380c953c4e0&quot;,&quot;scenes&quot;:{&quot;title&quot;:&quot;7eeaad2942a71284&quot;,&quot;diagram&quot;:&quot;124b7b29b9bee0a4&quot;,&quot;hud&quot;:&quot;2766e6c3db82d299&quot;,&quot;endcard&quot;:&quot;0f7886bc0fa60b02&quot;}}">
+<script data-hf-media-codec-map>window.__HF_MEDIA_SOURCE_FACTS__={"/assets/footage/worn-test.mp4":{"width":1920,"height":1080,"rotation":-90,"bitDepth":8,"bitrate":20066002,"frameRate":60,"variableFrameRate":false,"codec":"h264"}};</script><script data-hf-gsap-fallback>
+(function(){
+  var cdnBase="/api/vendor/npm/gsap@3.15.0/dist/";
+  var loaded={};
+  function loadFallback(file){
+    if(loaded[file])return loaded[file];
+    return loaded[file]=new Promise(function(ok,fail){
+      var s=document.createElement("script");
+      s.src=cdnBase+file;s.hfGsapFallback=true;s.onload=ok;s.onerror=fail;
+      document.head.appendChild(s);
+    });
+  }
+  document.addEventListener("error",function(e){
+    var t=e.target;
+    if(!t||t.tagName!=="SCRIPT"||!t.src||t.hfGsapFallback||(t.hasAttribute&&t.hasAttribute("data-hf-gsap-plugin")))return;
+    var m=t.src.match(/gsap[^/]*\/dist\/(.+\.js)/);
+    if(m)loadFallback(m[1]).catch(function(){
+      reportError(new Error("GSAP could not load from "+t.src+" or "+cdnBase+m[1]+", so this preview's animations will not play."));
+    });
+  },true);
+})();
+</script>
+<meta name="hyperframes-gsap-base-url" content="/api/vendor/npm"><meta name="hf-no-path-tween">
+<meta name="hyperframes-studio-preview"><script>(function(){var seen=window.__hfPreviewErrors=[],kinds=window.__hfPreviewErrorKinds=[],known={SyntaxError:1,TypeError:1,ReferenceError:1,RangeError:1},runtime="/api/runtime.js";
+addEventListener("error",function(e){var message=e.message||String(e);seen.push(message);
+if(!document.querySelector('meta[name="hyperframes-preview-for-another-site"]'))try{parent.postMessage({source:"hf-preview",type:"preview-error",message:message},"*")}catch(_){}
+var name=e.error&&e.error.constructor&&e.error.constructor.name,path="";
+try{var url=e.filename&&new URL(e.filename,window.location.href);if(url&&url.origin===window.location.origin)path=url.pathname}catch(_){}
+kinds.push({name:known[name]===1?name:"other",origin:!path?"unknown":path===runtime?"runtime":path.indexOf("/api/projects/")===0?"project":"studio"})});})();</script>
+<script data-hyperframes-preview-runtime="1" src="/api/runtime.js"></script>
+<base href="/api/projects/composition/preview/">
+<script type="importmap">{"imports":{"/":"/api/projects/composition/preview/","/api/projects/composition/preview/":"/api/projects/composition/preview/"}}</script><style data-hf-scene-fonts="">@font-face { font-family: 'Space Grotesk'; font-weight: 300 700; font-style: normal; src: url('assets/fonts/space-grotesk-latin-var.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 100 900; font-style: normal; src: url('assets/fonts/inter-latin-var.woff2') format('woff2'); }</style><style data-hyperframes-text-rendering="true">html,body,*{text-rendering:geometricPrecision}</style><script data-hf-after-fonts-fallback="">document.addEventListener("DOMContentLoaded", function () {
+  if (window.__hfAfterFontsClaimed) return;
+  var T = "text/hf-after-fonts";
+  var all = [].slice.call(document.querySelectorAll('script[type="text/hf-after-fonts"], script[type="text/hf-after-fonts+module"]'));
+  if (!all.length) return;
+  console.warn("[hyperframes] the runtime has no web-font gate; composition scripts run without waiting for fonts");
+  var late = function (el) { return el.type !== T || el.matches('[defer][src], [defer][data-hf-inlined-src]'); };
+  var queue = all.filter(function (el) { return !late(el); }).concat(all.filter(late));
+  (function next() {
+    var el = queue.shift();
+    if (!el) return;
+    var s = document.createElement("script");
+    for (var i = 0; i < el.attributes.length; i++) s.setAttribute(el.attributes[i].name, el.attributes[i].value);
+    if (el.type === T) s.removeAttribute("type"); else s.type = "module";
+    s.async = el.hasAttribute("async");
+    s.text = el.text;
+    var waits = s.type !== "module" && s.hasAttribute("src") && !s.async && !s.noModule;
+    if (waits) { s.addEventListener("load", next); s.addEventListener("error", next); }
+    el.replaceWith(s);
+    if (!waits) next();
+  })();
+});
+//# sourceURL=hyperframes://after-fonts-fallback</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, height=1080">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>:root { --ground: #0f1216; --ink: #f4f5f6; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+      #root { width: 100%; height: 100%; position: relative; }
+      #bg { position: absolute; inset: 0; background: var(--ground); }</style><style data-hf-scene="title">[data-composition-id="title"] [data-hf-authored-id="root"] { position: absolute; inset: 0; background: #0f1216; }</style><style data-hf-scene="diagram">[data-composition-id="diagram"] [data-hf-authored-id="root"] { position: absolute; inset: 0; background: #0f1216; }
+    /* initial hidden state for the progressive reveal */
+    [data-composition-id="diagram"] #dg-heading, [data-composition-id="diagram"] #dg-card1, [data-composition-id="diagram"] #dg-card2, [data-composition-id="diagram"] #dg-card3, [data-composition-id="diagram"] #dg-arrow1, [data-composition-id="diagram"] #dg-arrow2, [data-composition-id="diagram"] #dg-loop, [data-composition-id="diagram"] #dg-caption, [data-composition-id="diagram"] #dg-img1, [data-composition-id="diagram"] #dg-name1, [data-composition-id="diagram"] #dg-sub1, [data-composition-id="diagram"] #dg-img2, [data-composition-id="diagram"] #dg-name2, [data-composition-id="diagram"] #dg-sub2, [data-composition-id="diagram"] #dg-img3, [data-composition-id="diagram"] #dg-name3, [data-composition-id="diagram"] #dg-sub3 { opacity: 0; }</style><style data-hf-scene="hud">[data-composition-id="hud"] [data-hf-authored-id="root"] { position: absolute; inset: 0; }
+    [data-composition-id="hud"] #hud-stage { position: absolute; inset: 0; background: #0f1216; font-family: Inter, sans-serif; color: #f4f5f6; }
+    /* left: the worn test clip (portrait source, shown whole) */
+    [data-composition-id="hud"] #hud-clip-panel { position: absolute; left: 100px; top: 90px; width: 506px; height: 900px; border-radius: 20px; overflow: hidden; background: #000; border: 2px solid #2a2f36; }
+    [data-composition-id="hud"] #hud-clip-panel video { position: absolute; left: 0; top: 0; width: 506px; height: 900px; object-fit: contain; }
+    [data-composition-id="hud"] #hud-clip-tag { position: absolute; left: 124px; top: 108px; z-index: 5; font-size: 28px; font-weight: 500; color: #f4f5f6; background: rgba(15,18,22,0.82); padding: 8px 14px; border-radius: 10px; }
+    /* right: the HUD seen through the glasses, the hero */
+    [data-composition-id="hud"] #hud-view { position: absolute; left: 660px; top: 170px; width: 1200px; height: 675px; border-radius: 18px; overflow: hidden; border: 2px solid #2a2f36; background: #000; }
+    [data-composition-id="hud"] #hud-img { position: absolute; left: 0; top: 0; width: 1200px; height: 675px; object-fit: contain; }
+    /* highlight rings in the HUD's own pixel space (1280x720) scaled to 1200x675 */
+    [data-composition-id="hud"] #hud-marks { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; transform: scale(0.9375); }
+    [data-composition-id="hud"] .hud-ring { position: absolute; border: 4px solid #ffb020; border-radius: 12px; box-shadow: 0 0 24px rgba(255,176,32,0.35); }
+    [data-composition-id="hud"] #hud-ring-speaker { left: 38px; top: 198px; width: 60px; height: 60px; }
+    [data-composition-id="hud"] #hud-ring-battery { left: 410px; top: 14px; width: 146px; height: 48px; }
+    [data-composition-id="hud"] #hud-ring-status { left: 748px; top: 14px; width: 124px; height: 48px; }
+    [data-composition-id="hud"] #hud-ring-feed { left: 772px; top: 183px; width: 466px; height: 354px; border-color: #5cc8ff; box-shadow: 0 0 24px rgba(92,200,255,0.35); }
+    [data-composition-id="hud"] #hud-ring-icons { left: 38px; top: 198px; width: 60px; height: 252px; }
+    [data-composition-id="hud"] .hud-ring, [data-composition-id="hud"] .hud-caption { opacity: 0; }
+    [data-composition-id="hud"] .hud-caption { position: absolute; left: 660px; top: 880px; width: 1200px; font-size: 30px; line-height: 1.35; color: #b8bec6; }
+    [data-composition-id="hud"] .hud-caption b { color: #f4f5f6; font-weight: 500; }
+    [data-composition-id="hud"] #hud-kicker { position: absolute; left: 660px; top: 104px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 40px; color: #f4f5f6; }</style><style data-hf-scene="endcard">[data-composition-id="endcard"] [data-hf-authored-id="root"] { position: absolute; inset: 0; }
+    [data-composition-id="endcard"] #end-title, [data-composition-id="endcard"] #end-rule, [data-composition-id="endcard"] #end-sub, [data-composition-id="endcard"] #end-names { opacity: 0; }</style>
+  
+<meta name="hyperframes-project-signature" content="acfd1dfb3555ce094e09c053">
+</head>
+  <body>
+    <!-- Length = footage/vo.wav (70.784 s). Every cut follows the VO's word timestamps (footage/transcript.json). -->
+    <div data-hf-id="hf-yyui" id="root" data-composition-id="main" data-start="0" data-duration="70.784" data-width="1920" data-height="1080">
+      <div data-hf-id="hf-2xc0" id="bg"></div>
+
+      <div data-composition-file="compositions/title.html" data-hf-scene="title" data-hf-id="hf-rxto" id="title" data-composition-id="title" data-start="0" data-duration="5.0" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:1"><div style="width:1920px;height:1080px" data-hf-inner-root="true" data-hf-authored-id="root" data-hf-id="hf-wt3v" data-width="1920" data-height="1080">
+    <!-- Figma export: footage/title-card-html/Titel.dc.html — markup and inline styles kept as exported; ids added for the reveal -->
+    <div data-hf-id="hf-9dos" id="tc-frame" style="width:1920px;height:1080px;box-sizing:border-box;background:#0f1216;color:#f4f5f6;font-family:Inter,sans-serif;display:flex;flex-direction:column;justify-content:center;padding:0 160px;gap:44px">
+      <h1 data-hf-id="hf-7umg" style="font-family:'Space Grotesk',sans-serif;font-weight:700;margin:0;font-size:130px;line-height:1.08"><span data-hf-id="hf-jfga" id="tc-l1">Hands full.</span><br data-hf-id="hf-x5px"><span data-hf-id="hf-fk8u" id="tc-l2">Space too tight.</span></h1>
+      <div data-hf-id="hf-j3fz" id="tc-rule" style="width:160px;height:10px;background:#ffb020"></div>
+      <p data-hf-id="hf-cj5i" id="tc-sub" style="font-family:'Space Grotesk',sans-serif;font-weight:700;margin:0;font-size:68px;color:#ffb020">Heracles goes in. You see it all.</p>
+    </div>
+  </div></div>
+      <div data-composition-file="compositions/diagram.html" data-hf-scene="diagram" data-hf-id="hf-dd1c" id="diagram" data-composition-id="diagram" data-start="4.6" data-duration="45.9" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:2"><div style="width:1920px;height:1080px" data-hf-inner-root="true" data-hf-authored-id="root" data-hf-id="hf-badk" data-width="1920" data-height="1080">
+    <!-- Figma export: footage/diagram-html/Main.dc.html — markup and inline styles kept as exported (1920x1080 frame = canvas, placed 1:1, nothing cropped); ids added for the reveals -->
+    <div data-hf-id="hf-k3tc" id="dg-frame" style="width:1920px;height:1080px;box-sizing:border-box;background:#0f1216;color:#f4f5f6;font-family:Inter,sans-serif;display:flex;flex-direction:column;padding:60px 80px">
+      <h1 data-hf-id="hf-mri7" id="dg-heading" style="font-family:'Space Grotesk',sans-serif;font-weight:700;margin:0;font-size:80px;text-align:center">Hands free. Eyes inside.</h1>
+      <div data-hf-id="hf-lf6i" style="display:flex;align-items:center;margin-top:50px">
+        <div data-hf-id="hf-3cgj" id="dg-card1" style="width:440px;height:600px;box-sizing:border-box;border:4px solid #f4f5f6;border-radius:28px;overflow:hidden;display:flex;flex-direction:column;text-align:center">
+          <img loading="lazy" data-hf-preview-lazy data-hf-render-id="dg-img1" data-hf-id="hf-50sf" id="dg-img1" src="assets/figma/0016adf47742de34078a32537352ca6e.png" alt="Inspector with hard hat and clipboard" style="width:100%;height:420px;object-fit:cover;object-position:50% 20%">
+          <div data-hf-id="hf-4rvi" style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:12px 24px">
+            <div data-hf-id="hf-kejp" id="dg-name1" style="font-family:'Space Grotesk',sans-serif;font-weight:700;margin:0;font-size:48px">Inspector</div>
+            <div data-hf-id="hf-txr4" id="dg-sub1" style="font-size:28px;line-height:1.3;color:#b8bec6">Has their hands full</div>
+          </div>
+        </div>
+        <div data-hf-id="hf-rkun" id="dg-arrow1" style="width:220px;display:flex;flex-direction:column;align-items:center;gap:18px">
+          <div data-hf-id="hf-gew3" id="dg-arrow1-label" style="font-size:30px;font-weight:500;color:#ffb020">Voice</div>
+          <svg data-hf-id="hf-xzn7" id="dg-arrow1-svg" aria-hidden="true" width="180" height="32" viewBox="0 0 180 32" fill="none" stroke="#ffb020" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path data-hf-id="hf-5aip" d="M4 16h168M156 4l16 12-16 12" /></svg>
+        </div>
+        <div data-hf-id="hf-5ch1" id="dg-card2" style="width:440px;height:600px;box-sizing:border-box;border:4px solid #ffb020;border-radius:28px;overflow:hidden;display:flex;flex-direction:column;text-align:center">
+          <img loading="lazy" data-hf-preview-lazy data-hf-render-id="dg-img2" data-hf-id="hf-bd5r" id="dg-img2" src="assets/figma/e9c75e96d4194a4bd203591be5dc729b.png" alt="Heracles, a four-legged robot" style="width:100%;height:420px;object-fit:cover;object-position:50% 55%">
+          <div data-hf-id="hf-tnnm" style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:12px 24px">
+            <div data-hf-id="hf-mnjw" id="dg-name2" style="font-family:'Space Grotesk',sans-serif;font-weight:700;margin:0;font-size:48px">Heracles</div>
+            <div data-hf-id="hf-iwm9" id="dg-sub2" style="font-size:28px;line-height:1.3;color:#b8bec6">Goes where people can’t</div>
+          </div>
+        </div>
+        <div data-hf-id="hf-3wx2" id="dg-arrow2" style="width:220px;display:flex;flex-direction:column;align-items:center;gap:18px">
+          <div data-hf-id="hf-c0ef" id="dg-arrow2-label" style="font-size:30px;font-weight:500;color:#ffb020">Live video</div>
+          <svg data-hf-id="hf-2cfg" id="dg-arrow2-svg" aria-hidden="true" width="180" height="32" viewBox="0 0 180 32" fill="none" stroke="#ffb020" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path data-hf-id="hf-csk5" d="M4 16h168M156 4l16 12-16 12" /></svg>
+        </div>
+        <div data-hf-id="hf-tb1l" id="dg-card3" style="width:440px;height:600px;box-sizing:border-box;border:4px solid #5cc8ff;border-radius:28px;overflow:hidden;display:flex;flex-direction:column;text-align:center">
+          <img loading="lazy" data-hf-preview-lazy data-hf-render-id="dg-img3" data-hf-id="hf-14nt" id="dg-img3" src="assets/figma/216a2bca4a817907b5d2b9953023cd11.png" alt="Person wearing the glasses" style="width:100%;height:420px;object-fit:cover;object-position:50% 40%">
+          <div data-hf-id="hf-u1yn" style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:12px 24px">
+            <div data-hf-id="hf-rryu" id="dg-name3" style="font-family:'Space Grotesk',sans-serif;font-weight:700;margin:0;font-size:48px">XREAL glasses</div>
+            <div data-hf-id="hf-gbdq" id="dg-sub3" style="font-size:28px;line-height:1.3;color:#b8bec6">Show the robot’s camera</div>
+          </div>
+        </div>
+      </div>
+      <div data-hf-id="hf-y4gm" id="dg-loop" data-layout-allow-overflow="" style="margin:0 218px;height:70px;border:solid #5cc8ff;border-width:0 5px 5px 5px;border-radius:0 0 24px 24px;position:relative;top:14px">
+        <svg data-hf-id="hf-es9r" aria-hidden="true" width="32" height="24" viewBox="0 0 32 24" fill="none" stroke="#5cc8ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:-18px;top:-10px"><path data-hf-id="hf-bu7d" d="M4 18L16 6l12 12" /></svg>
+      </div>
+      <div data-hf-id="hf-yts7" id="dg-caption" style="text-align:center;font-size:36px;font-weight:500;color:#5cc8ff;margin-top:36px">The inspector sees what the robot sees</div>
+    </div>
+  </div></div>
+      <div data-composition-file="compositions/hud.html" data-hf-scene="hud" data-hf-id="hf-ikwv" id="hud" data-composition-id="hud" data-start="50.0" data-duration="14.7" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:3"><div style="width:1920px;height:1080px" data-hf-inner-root="true" data-hf-authored-id="root" data-hf-id="hf-zmd4" data-width="1920" data-height="1080">
+    <div data-hf-id="hf-11gl" id="hud-stage">
+      <div data-hf-id="hf-zgbm" id="hud-clip-panel">
+        <!-- one source, three windows; muted (the VO is the only sound) -->
+        <video data-hf-render-id="hud-v1" data-hf-id="hf-yh2t" id="hud-v1" class="clip" data-start="0" data-duration="2.8" data-media-start="19.0" data-track-index="1" muted playsinline src="assets/footage/worn-test.mp4"></video>
+        <video data-hf-render-id="hud-v2" data-hf-id="hf-1wcm" id="hud-v2" class="clip" data-start="2.8" data-duration="5.6" data-media-start="27.0" data-track-index="1" muted playsinline src="assets/footage/worn-test.mp4"></video>
+        <video data-hf-render-id="hud-v3" data-hf-id="hf-hd5i" id="hud-v3" class="clip" data-start="8.4" data-duration="6.3" data-media-start="22.0" data-track-index="1" muted playsinline src="assets/footage/worn-test.mp4"></video>
+      </div>
+      <div data-hf-id="hf-axxd" id="hud-clip-tag">Indoor test session</div>
+
+      <div data-hf-id="hf-7q4c" id="hud-kicker">Through the glasses</div>
+      <div data-hf-id="hf-r8sy" id="hud-view">
+        <img loading="lazy" data-hf-preview-lazy data-hf-render-id="hud-img" data-hf-id="hf-qeme" id="hud-img" src="assets/figma/hud-glasses-view.png" alt="The HUD as seen through the XREAL glasses">
+        <div data-hf-id="hf-s81h" id="hud-marks">
+          <div data-hf-id="hf-7ku2" id="hud-ring-speaker" class="hud-ring"></div>
+          <div data-hf-id="hf-zbfa" id="hud-ring-battery" class="hud-ring"></div>
+          <div data-hf-id="hf-xls9" id="hud-ring-status" class="hud-ring"></div>
+          <div data-hf-id="hf-329n" id="hud-ring-feed" class="hud-ring"></div>
+          <div data-hf-id="hf-xrun" id="hud-ring-icons" class="hud-ring"></div>
+        </div>
+      </div>
+
+      <div data-hf-id="hf-1dj2" id="hud-cap1" class="hud-caption">Prototype HUD, <b data-hf-id="hf-g7de">captured from the glasses</b>.</div>
+      <div data-hf-id="hf-ccfc" id="hud-cap2" class="hud-caption">The robot reports its state back to the glasses <b data-hf-id="hf-dq1w">every 3 seconds</b>.</div>
+      <div data-hf-id="hf-bcf3" id="hud-cap3" class="hud-caption">Left: <b data-hf-id="hf-6vt2">sound · microphone · gestures · camera window</b> (white = on, red = off).</div>
+    </div>
+  </div></div>
+      <div data-composition-file="compositions/endcard.html" data-hf-scene="endcard" data-hf-id="hf-5zyt" id="endcard" data-composition-id="endcard" data-start="64.4" data-duration="6.384" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:4"><div style="width:1920px;height:1080px" data-hf-inner-root="true" data-hf-authored-id="root" data-hf-id="hf-32ii" data-width="1920" data-height="1080">
+    <!-- Figma export: footage/3 · End card-html/End.dc.html — markup and inline styles kept as exported; ids added for the reveal -->
+    <div data-hf-id="hf-nyta" id="end-stage" style="width:1920px;height:1080px;box-sizing:border-box;background:#0f1216;color:#f4f5f6;font-family:Inter,sans-serif;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 160px;gap:44px">
+      <h1 data-hf-id="hf-jj68" id="end-title" style="font-family:'Space Grotesk',sans-serif;font-weight:700;margin:0;font-size:180px;line-height:1">Heracles</h1>
+      <div data-hf-id="hf-683l" id="end-rule" style="width:160px;height:10px;background:#ffb020"></div>
+      <p data-hf-id="hf-muqo" id="end-sub" style="font-family:'Space Grotesk',sans-serif;font-weight:700;margin:0;font-size:68px;color:#ffb020">Your eyes where you can’t go.</p>
+      <p data-hf-id="hf-52ly" id="end-names" style="margin:60px 0 0;font-size:34px;color:#b8bec6">Tomas &amp; Oscar&#160;</p>
+    </div>
+  </div></div>
+
+      <audio data-hf-render-id="vo" data-hf-id="hf-1lzb" id="vo" data-start="0" data-duration="70.784" data-track-index="3" data-volume="1" src="assets/vo.wav" data-end="70.784"></audio>
+      <audio data-hf-render-id="bg-music" data-hf-id="hf-yp0m" id="bg-music" data-start="0" data-duration="70.784" data-track-index="10" data-volume="0.007413" data-fade-in="1.5" data-fade-out="3" src="assets/music/happy-beats-business-moves-vol-12-by-ende-dot-app.mp3" data-end="70.784"></audio>
+    </div>
+    
+  <script type="text/hf-after-fonts">const tl = gsap.timeline({ paused: true });
+      window.__timelines["main"] = tl;</script><script type="text/hf-after-fonts" data-hf-scene="title">(function(){
+  (function(){ "use strict";(()=>{function q(e){return e?/[\w-]/.test(e)||e.charCodeAt(0)>=128:!1}function L(e){return e===" "||e==="	"||e===`
+`||e==="\r"||e==="\f"}var Y=/^[0-9a-fA-F]{1,6}/;function Z(e){let n=e>=55296&&e<=57343;return e===0||e>1114111||n?65533:e}function K(e,n){return e[n]==="\r"&&e[n+1]===`
+`?n+2:L(e[n])?n+1:n}function T(e,n){let t=e[n+1];if(t===void 0||/[\n\r\f]/.test(t))return null;let s=Y.exec(e.slice(n+1,n+7));if(!s)return{value:t,end:n+2};let r=Z(Number.parseInt(s[0],16));return{value:String.fromCodePoint(r),end:K(e,n+1+s[0].length)}}function ee(e,n){let t=r=>q(r)&&!/[0-9-]/.test(r),s=r=>e[r]==="\\"&&T(e,r)!==null;return e[n]==="-"?e[n+1]==="-"||t(e[n+1])||s(n+1):t(e[n])||s(n)}function C(e,n){let t=n;for(;e.startsWith("/*",t);){let s=e.indexOf("*/",t+2);t=s<0?e.length:s+2}return t}function I(e,n){let t=C(e,n);for(;L(e[t]);)t=C(e,t+1);return t}function y(e,n){if(!ee(e,n))return null;let t=n,s="";for(;t<e.length;){let r=e[t];if(r==="\\"){let i=T(e,t);if(!i)break;s+=i.value,t=i.end;continue}if(!q(r))break;s+=r,t+=1}return t===n?null:{value:s,end:t}}var $=45;function O(e){return e>=48&&e<=57}function ne(e){return e>=128||e===$||e===95||O(e)||e>=65&&e<=90||e>=97&&e<=122}function te(e,n){let t=e.charCodeAt(n);return t>=1&&t<=31||t===127?!0:O(t)?n===0||n===1&&e.charCodeAt(0)===$:!1}function x(e){let n="";for(let t=0;t<e.length;t+=1){let s=e.charCodeAt(t),r=e[t];s===0?n+="\uFFFD":te(e,t)?n+=`\\${s.toString(16)} `:t===0&&e.length===1&&s===$?n+=`\\${r}`:ne(s)?n+=r:n+=`\\${r}`}return n}var A=-1,R=-2,M=/\\(?:[0-9a-fA-F]{1,6}(?:\r\n|[ \t\r\n\f])?|[\s\S])/y;function H(e){let n=e.length,t=new Int32Array(n+2).fill(A);for(let o=n-2;o>=0;o-=1)t[o]=e[o]==="*"&&e[o+1]==="/"?o:t[o+1];let s=o=>{let l=t[o+2];return l===A?A:l+2},r=(o,l,S)=>{let W=[],h=l,k;for(;;){if(h>=n){k=A;break}if(o[h]!==R){k=o[h];break}W.push(h);let w=S(h);if(typeof w!="number"){k=w[0];break}h=w}for(let w of W)o[w]=k;return k},i={'"':new Int32Array(n).fill(R),"'":new Int32Array(n).fill(R)},a=(o,l)=>r(i[o],l,S=>e[S]===o?[S]:e[S]==="\\"?S+1<n?S+2:[A]:S+1),f=o=>{let l=a(e[o],o+1);return l===A?A:l+1},g=o=>{let l=e[o];return l==="/"&&e[o+1]==="*"?s(o):l==='"'||l==="'"?f(o):l!=="\\"?o+1:o+1<n?o+2:A},m=new Int32Array(n).fill(R),p=o=>r(m,o,l=>{if(e[l]==="]")return[l];let S=g(l);return S===A?[A]:S}),c=o=>(M.lastIndex=o,M.test(e)?M.lastIndex:A),u=o=>{let l=p(o+1);return l===A?A:l+1},d=o=>{let l=e[o];return l==="/"?e[o+1]==="*"?s(o):A:l==="\\"?c(o):l==='"'||l==="'"?f(o):l==="["?u(o):A},b=[];for(let o=0;o<n;){let l=d(o);l===A?o+=1:(b.push([o,l]),o=l)}return b}function U(e){let n=new Array(e.length).fill(!0);for(let[t,s]of H(e))n.fill(!1,t,s);return n}function j(e){let n=[];if(!e.includes("#"))return n;let t=U(e);for(let s=0;s<e.length;s+=1){if(!t[s]||e[s]!=="#")continue;let r=y(e,s+1);r&&(n.push(r.value),s=r.end-1)}return n}function V(e,n,t){if(n.length===0||!e.includes("#"))return e;let s=new Set(n),r=U(e),i="",a=0;for(;a<e.length;){let f=r[a]&&e[a]==="#"?y(e,a+1):null;f&&s.has(f.value)?(i+=t(f.value,e.slice(a,f.end)),a=f.end):(i+=e[a],a+=1)}return i}function re(e){let n="";for(let t=0;t<e.length;t+=1){if(e[t]==="\\"){let s=e[t+1];if(s!==void 0&&/[\n\r\f]/.test(s)){t=K(e,t+1)-1;continue}let r=T(e,t);if(r){n+=r.value,t=r.end-1;continue}}n+=e[t]}return n}function F(e){return Array.from(e,n=>{let t=n.charCodeAt(0);return t===0?"\uFFFD":t<32||t===127||n==="<"?`\\${t.toString(16)} `:n==='"'||n==="\\"?`\\${n}`:n}).join("")}function se(e,n){return e?{kind:"any"}:n===void 0?{kind:"none"}:{kind:"named",prefix:n}}function ie(e,n){return e[n]==="|"&&e[n+1]!=="="}function oe(e,n){let t=e[n]==="*",s=t?{value:"*",end:n+1}:y(e,n),r=C(e,s?.end??n);if(!ie(e,r))return t?null:s?{token:s,namespace:{kind:"none"}}:null;let i=y(e,C(e,r+1));return i?{token:i,namespace:se(t,s?.value)}:null}function ae(e){if(e[0]!=="[")return null;let n=I(e,1),t=oe(e,n);if(!t)return null;let{token:s,namespace:r}=t;return{name:s.value,rawName:e.slice(n,s.end),namespace:r,end:s.end}}function ue(e,n){let t=/^(?:"((?:\\[\s\S]|[^"\\])*)"|'((?:\\[\s\S]|[^'\\])*)')/.exec(e.slice(n));return t?{value:re(t[1]??t[2]),end:n+t[0].length}:y(e,n)}function le(e,n){let t=I(e,n),s=y(e,t);if(s){if(!/^[is]$/i.test(s.value))return null;t=I(e,s.end)}return e[t]!=="]"||t!==e.length-1?null:{flag:s?.value}}function z(e){let n=ae(e);if(!n)return null;let t=I(e,n.end),r=["=","~=","|=","^=","$=","*="].find(f=>e.startsWith(f,t));if(!r)return null;let i=ue(e,I(e,t+r.length));if(!i)return null;let a=le(e,i.end);return a?{name:n.name,rawName:n.rawName,namespace:n.namespace,operator:r,value:i.value,flag:a.flag}:null}function _(e,n){let t="",s=0;for(let[r,i]of H(e))e[r]==="["&&(t+=e.slice(s,r)+n(e.slice(r,i)),s=i);return t+e.slice(s)}var fe="data-hf-svg-reference-aliases",v=e=>e.replace(/[A-Z]/g,n=>n.toLowerCase()),G=(e,n)=>JSON.stringify([v(e),n]),D=new WeakMap;function P(e,n,t){let s=e.get(n);s||e.set(n,s={all:[],lookups:new Map}),s.all.push(t)}function de(e,n){let{namespaceURI:t}=n;t===null&&P(e.unprefixed,v(n.name),n),P(e.anyNamespace,v(n.localName),n),P(e.inNamespace,G(n.localName,t),n)}function ge(e){let n=D.get(e);if(n)return n;n={everyRecordedId:new Set,renamedIdAlternatives:new Map,unprefixed:new Map,anyNamespace:new Map,inNamespace:new Map};let t=new Map,s=new Set;for(let r of e){if(r.name==="id"&&n.everyRecordedId.add(r.before),r.before===r.after)continue;let i=JSON.stringify([r.name,r.localName,r.namespaceURI,r.before,r.after]);if(s.has(i)||(s.add(i),de(n,r),r.name!=="id"))continue;let a=t.get(r.before);a||t.set(r.before,a=new Set([`#${x(r.before)}`])),a.add(`#${x(r.after)}`)}for(let[r,i]of t)n.renamedIdAlternatives.set(r,`:is(${[...i].join(", ")})`);return D.set(e,n),n}var me=e=>e,J=e=>e.split("").reverse().join(""),pe=/[ \t\r\n\f]+/;function Q(e,n,t){let s=e.lookups.get(n);if(s)return s;let r=e.all.map((i,a)=>[t(i.before),a]);return r.sort(([i],[a])=>i<a?-1:i>a?1:0),s={keys:r.map(([i])=>i),at:r.map(([,i])=>i)},e.lookups.set(n,s),s}function N({keys:e,at:n},t,s=!1){let r=0;for(let a=e.length;r<a;){let f=r+a>>>1;e[f]<t?r=f+1:a=f}let i=[];for(let a=r;a<e.length&&(s?e[a]===t:e[a].startsWith(t));a++)i.push(n[a]);return i}function be(e,n,t,s){let r=e.lookups.get(n);if(!r){r=new Map;for(let[i,a]of e.all.entries())for(let f of new Set(t(a.before).split(pe))){let g=r.get(f);g?g.push(i):r.set(f,[i])}e.lookups.set(n,r)}return r.get(s)??[]}var E=({entry:e,fold:n,id:t})=>Q(e,t("^="),n),Ae={"=":e=>N(E(e),e.value,!0),"^=":e=>N(E(e),e.value),"$=":({entry:e,value:n,fold:t,id:s})=>N(Q(e,s("$="),r=>J(t(r))),J(n)),"|=":e=>[...N(E(e),e.value,!0),...N(E(e),`${e.value}-`)],"~=":({entry:e,value:n,fold:t,id:s})=>be(e,s("~="),t,n),"*=":({entry:e,value:n,fold:t,chargeScan:s})=>e.all.flatMap((r,i)=>(s?.(r.before.length),t(r.before).includes(n)?[i]:[]))};function Se(e,{operator:n,value:t,flag:s},r){if(!t&&n!=="="&&n!=="|=")return[];let i=s?.toLowerCase()==="i",a=i?v:me,f=g=>i?`${g} i`:g;return Ae[n]({entry:e,value:a(t),fold:a,id:f,chargeScan:r})}function he(e,{name:n,namespace:t},s){if(t.kind==="none")return e.unprefixed.get(v(n));if(t.kind==="any")return e.anyNamespace.get(v(n));let r=s.get(t.prefix);return r===void 0?void 0:e.inNamespace.get(G(n,r))}function ye(e,n,t,s){let r=he(e,n,t);return r?Se(r,n,s).sort((i,a)=>i-a).map(i=>r.all[i]):[]}function B(e,n,t,s,r,i){let a=ge(t),f=c=>{let u=z(c);if(!u||u.namespace.kind==="named"!=(s!==void 0))return c;let{rawName:d,flag:b}=u,o=new Set([c]);for(let l of ye(a,u,s,i)){let S=`[${d}="${F(l.after)}"${b?` ${b}`:""}]`;o.has(S)||(r?.(S.length+(o.size===1?7:2)),o.add(S))}return o.size===1?c:`:is(${[...o].join(", ")})`};if(s)return _(e,f);let g=new Map(n.map(({id:c,replacement:u})=>[c,u])),m=j(e).filter(c=>g.has(c)||a.renamedIdAlternatives.has(c)),p=V(e,m,(c,u)=>{let d=g.get(c)??a.renamedIdAlternatives.get(c);return r?.(d.length-u.length),d});return _(p,f)}function ve(e,n,t=!0){let s=[],i=(t?[...e.querySelectorAll(`[${n}]`)]:[]).map(f=>f.getAttribute(n)),a=e.getAttribute?.(n);a&&i.unshift(a);for(let f of i){let g;try{g=JSON.parse(f)}catch{continue}if(!Array.isArray(g))continue;let m=g;for(let p of m){if(!ke(p))continue;let{name:c,localName:u,namespaceURI:d,before:b,after:o}=p;s.push({name:c,localName:u,namespaceURI:d,before:b,after:o})}}return s}function ke(e){if(!e||typeof e!="object")return!1;let{name:n,localName:t,namespaceURI:s,before:r,after:i}=e;return typeof n=="string"&&typeof t=="string"&&(s===null||typeof s=="string")&&typeof r=="string"&&typeof i=="string"}function we(e){let n=[],t=[],s=!1,r,i=new WeakMap,a=(m,p)=>{for(let c of m){if("selectorText"in c){let u=c,d=i.get(u),b=u.selectorText,o=d?.applied===b?d.authored:b,l=B(o,[],t,p);l!==b&&(u.selectorText=l),l===o?i.delete(u):i.set(u,{authored:o,applied:u.selectorText})}"cssRules"in c&&a(c.cssRules,p)}},f=()=>{if(t.length)for(let m of e.document.styleSheets){let p;try{p=m.cssRules}catch{continue}let c=new Map;for(let u of p){if(!("namespaceURI"in u))continue;let{prefix:d,namespaceURI:b}=u;d&&c.set(d,b||null)}c.size&&a(p,c)}},g={rewrite:(m,p=[])=>{if(typeof m!="string"||!m.includes("#")&&!m.includes("["))return m;let c=B(m,p.length?[...p,...n]:n,t);if(c!==m){if(!r){let u=e.document.createElement("div");r=u.matches.bind(u)}r(m)}return c},refresh(){t=ve(e.document,fe).filter(u=>u.before!==u.after);let m=new Set(t.filter(u=>u.name==="id").map(u=>u.before)),p=new Set;n=[];for(let u of e.document.querySelectorAll("[data-hf-authored-id][id]")){let d=u.getAttribute("data-hf-authored-id");if(!d||d===u.id||p.has(d)||m.has(d))continue;p.add(d);let b=F(d);n.push({id:d,replacement:`:is(#${x(d)}, [data-hf-authored-id="${b}"])`})}if(f(),s||!n.length&&!t.length)return;let c=e.Element.prototype;c.querySelector=new Proxy(c.querySelector,{apply(u,d,b){return Reflect.apply(u,d,[g.rewrite(b[0])])}}),c.querySelectorAll=new Proxy(c.querySelectorAll,{apply(u,d,b){return Reflect.apply(u,d,[g.rewrite(b[0])])}}),s=!0}};e.__hfSvgSelectorAliases=g,g.refresh()}function X(){let e=window;e.__hfSvgSelectorAliases||we(e)}X();})();
+ })();
+  var __hfCompId = "title";
+  var __hfTimelineCompId = "title";
+  var __hfErrorLabel = "[HyperFrames] composition script error:";
+  var __hfAuthoredRootId = "root";
+  var __hfCompositionSrc = "compositions/title.html";
+  var __hfAuthoredRootAttr = "data-hf-authored-id";
+  var __hfEscapeAttr = function(value) {
+    return (value + "").replace(/\\/g, "\\\\").replace(/"/g, "\\\"");
+  };
+  var __hfRootSelector = "[data-composition-id=\"title\"]" || (__hfCompId
+    ? '[data-composition-id="' + __hfEscapeAttr(__hfCompId) + '"]'
+    : "");
+  var __hfRoot = null;
+  var __hfRootSelectorPattern = "\\[\\s*data-composition-id\\s*=\\s*(?:\"title\"|'title')\\s*\\]";
+  var __hfTimelineRootSelectorPattern = "\\[\\s*data-composition-id\\s*=\\s*(?:\"title\"|'title')\\s*\\]";
+  var __hfTimingSelectorPattern = "\\s*\\[\\s*data-(?:start|duration)\\s*=\\s*(?:\"[^\"]*\"|'[^']*')\\s*\\]";
+  var __hfAuthoredRootSelector = __hfAuthoredRootId
+    ? "[" + __hfAuthoredRootAttr + '="' + __hfEscapeAttr(__hfAuthoredRootId) + '"]'
+    : "";
+  var __hfAuthoredRootEntries = __hfAuthoredRootSelector
+    ? [{ id: __hfAuthoredRootId, replacement: __hfAuthoredRootSelector }]
+    : [];
+  var __hfRootSelectorText = function() { return __hfRootSelector; };
+  var __hfNormalizeSelector = function(selector) {
+    if (!__hfCompId || typeof selector !== "string") return selector;
+    var normalized = selector
+      .replace(new RegExp(__hfRootSelectorPattern + '(?:' + __hfTimingSelectorPattern + ')+', 'g'), __hfRootSelectorText)
+      .replace(new RegExp('(?:' + __hfTimingSelectorPattern + ')+' + __hfRootSelectorPattern, 'g'), __hfRootSelectorText)
+      .replace(new RegExp(__hfRootSelectorPattern, 'g'), __hfRootSelectorText);
+    if (__hfTimelineCompId !== __hfCompId) {
+      normalized = normalized.replace(new RegExp(__hfTimelineRootSelectorPattern, 'g'), __hfRootSelectorText);
+    }
+    return window.__hfSvgSelectorAliases.rewrite(normalized, __hfAuthoredRootEntries);
+  };
+  var __hfFindRoot = function() {
+    if (!__hfRoot && __hfRootSelector) {
+      __hfRoot = window.document.querySelector(__hfRootSelector);
+    }
+    return __hfRoot;
+  };
+  var __hfContains = function(node) {
+    var root = __hfFindRoot();
+    return !root || node === root || root.contains(node);
+  };
+  var __hfQueryAll = function(selector) {
+    var root = __hfFindRoot();
+    if (!root || typeof selector !== "string") {
+      return window.document.querySelectorAll(selector);
+    }
+    return Array.prototype.filter.call(window.document.querySelectorAll(__hfNormalizeSelector(selector)), function(node) {
+      return __hfContains(node);
+    });
+  };
+  var __hfQueryOne = function(selector) {
+    var matches = __hfQueryAll(selector);
+    return matches[0] || null;
+  };
+  var __hfGetElementById = function(id) {
+    var found = window.document.getElementById(id);
+    if (found && __hfContains(found)) return found;
+    var root = __hfFindRoot();
+    if (!root) return found || null;
+    var idValue = id + "";
+    if (__hfAuthoredRootId && __hfAuthoredRootId === idValue && root.getAttribute && root.getAttribute(__hfAuthoredRootAttr) === idValue) {
+      return root;
+    }
+    if (root.id === idValue) return root;
+    if (typeof root.querySelector !== "function") return null;
+    try {
+      var authoredRootMatch = root.querySelector('[' + __hfAuthoredRootAttr + '="' + __hfEscapeAttr(idValue) + '"]');
+      if (authoredRootMatch) return authoredRootMatch;
+    } catch {}
+    if (typeof CSS !== "undefined" && CSS && typeof CSS.escape === "function") {
+      try {
+        return root.querySelector("#" + CSS.escape(idValue)) || null;
+      } catch {}
+    }
+    try {
+      return root.querySelector('[id="' + __hfEscapeAttr(idValue) + '"]') || null;
+    } catch {}
+    return null;
+  };
+  var __hfScopedDocument = typeof Proxy === "function"
+    ? new Proxy(window.document, {
+        get: function(target, prop, receiver) {
+          if (prop === "querySelector") return __hfQueryOne;
+          if (prop === "querySelectorAll") return __hfQueryAll;
+          if (prop === "getElementById") return __hfGetElementById;
+          var value = Reflect.get(target, prop, target);
+          return typeof value === "function" ? value.bind(target) : value;
+        },
+      })
+    : window.document;
+  var __hfTimelineRegistryProxy = null;
+  var __hfGetTimelineRegistry = function() {
+    window.__timelines = window.__timelines || {};
+    if (!__hfCompId || __hfCompId === __hfTimelineCompId || typeof Proxy !== "function") {
+      return window.__timelines;
+    }
+    if (!__hfTimelineRegistryProxy) {
+      __hfTimelineRegistryProxy = new Proxy(window.__timelines, {
+        get: function(target, prop, receiver) {
+          if (prop !== __hfCompId) {
+            return Reflect.get(target, prop, target);
+          }
+          var runtimeValue = Reflect.get(target, __hfTimelineCompId, target);
+          return runtimeValue === undefined ? Reflect.get(target, prop, target) : runtimeValue;
+        },
+        set: function(target, prop, value, receiver) {
+          if (prop !== __hfCompId) {
+            return Reflect.set(target, prop, value, target);
+          }
+                                                                            
+                                                                              
+                                                                                
+                                                                                 
+          var authoredValue = Reflect.get(target, __hfCompId, target);
+          var ownsAuthored =
+            authoredValue === undefined ||
+            authoredValue === Reflect.get(target, __hfTimelineCompId, target);
+          var runtimeSet = Reflect.set(target, __hfTimelineCompId, value, target);
+          if (!ownsAuthored) return runtimeSet;
+          return Reflect.set(target, __hfCompId, value, target) && runtimeSet;
+        },
+      });
+    }
+    return __hfTimelineRegistryProxy;
+  };
+  var __hfScopedWindow = typeof Proxy === "function"
+    ? new Proxy(window, {
+        get: function(target, prop, receiver) {
+          if (prop === "__timelines") return __hfGetTimelineRegistry();
+                                                                               
+                                                                           
+                                                                         
+                                                                                
+                                                                                
+                                                                          
+                                                                   
+                                                                               
+                                                                       
+          if (prop === "__hyperframes") return __hfScopedHyperframes;
+                                                                             
+                                                                               
+                                                                               
+                                                                     
+                                                                                
+                                                                              
+                                                         
+            
+                                                                             
+                                                                            
+                                                                             
+                                                                 
+          var value = Reflect.get(target, prop, target);
+          return typeof value === "function" && value.prototype === undefined
+            ? value.bind(target)
+            : value;
+        },
+        set: function(target, prop, value, receiver) {
+          if (prop === "__timelines") {
+                                                                        
+                                                                          
+                                                                           
+                                                                             
+            if (value === __hfTimelineRegistryProxy) return true;
+            target.__timelines = value || {};
+            __hfTimelineRegistryProxy = null;
+            return true;
+          }
+          return Reflect.set(target, prop, value, target);
+        },
+      })
+    : window;
+  var __hfResolveGsapTarget = function(target) {
+    if (typeof target !== "string" && !Array.isArray(target)) return target;
+    var resolved = typeof target === "string" ? __hfQueryAll(target) : target.reduce(function(resolved, item) {
+      if (typeof item === "string") {
+        return resolved.concat(Array.prototype.slice.call(__hfQueryAll(item)));
+      }
+      resolved.push(item);
+      return resolved;
+    }, []);
+    if (!resolved.length) {
+                                                                                              
+                                                                                               
+      var originalTarget = String(target);
+      resolved = [];
+      resolved.toString = function() { return originalTarget; };
+    }
+    return resolved;
+  };
+  var __hfScopeTimeline = function(timeline) {
+    if (!timeline || timeline.__hfScopedCompositionRoot === __hfFindRoot()) return timeline;
+    ["to", "from", "fromTo", "set"].forEach(function(method) {
+      var original = timeline[method];
+      if (typeof original !== "function") return;
+      timeline[method] = function(target) {
+        var args = Array.prototype.slice.call(arguments);
+        args[0] = __hfResolveGsapTarget(target);
+        return original.apply(timeline, args);
+      };
+    });
+    try {
+      Object.defineProperty(timeline, "__hfScopedCompositionRoot", {
+        value: __hfFindRoot(),
+        configurable: true,
+      });
+    } catch {
+                                                                              
+                                                                           
+                                                                    
+    }
+    return timeline;
+  };
+  var __hfBaseGsap = typeof gsap === "undefined" ? window.gsap : gsap;
+  var __hfScopedGsap = !__hfBaseGsap || typeof Proxy !== "function"
+    ? __hfBaseGsap
+    : new Proxy(__hfBaseGsap, {
+        get: function(target, prop, receiver) {
+          if (prop === "timeline") {
+            return function() {
+              return __hfScopeTimeline(target.timeline.apply(target, arguments));
+            };
+          }
+          if (prop === "to" || prop === "from" || prop === "fromTo" || prop === "set") {
+            return function(firstArg) {
+              var args = Array.prototype.slice.call(arguments);
+              args[0] = __hfResolveGsapTarget(firstArg);
+              return target[prop].apply(target, args);
+            };
+          }
+          if (prop === "utils" && target.utils && typeof Proxy === "function") {
+            return new Proxy(target.utils, {
+              get: function(utilsTarget, utilsProp, utilsReceiver) {
+                if (utilsProp === "toArray") {
+                  return function(firstArg) {
+                    var args = Array.prototype.slice.call(arguments);
+                    args[0] = __hfResolveGsapTarget(firstArg);
+                    return utilsTarget.toArray.apply(utilsTarget, args);
+                  };
+                }
+                if (utilsProp === "selector") {
+                  return function(base) {
+                    var baseEl = typeof base === "string" ? __hfQueryOne(base) : base;
+                    var root = baseEl || __hfFindRoot();
+                    return function(selector) {
+                      if (!root || typeof selector !== "string") return [];
+                      return Array.prototype.filter.call(
+                        window.document.querySelectorAll(__hfNormalizeSelector(selector)),
+                        function(node) {
+                          return node === root || (typeof root.contains === "function" && root.contains(node));
+                        },
+                      );
+                    };
+                  };
+                }
+                var value = Reflect.get(utilsTarget, utilsProp, utilsTarget);
+                return typeof value === "function" ? value.bind(utilsTarget) : value;
+              },
+            });
+          }
+          var value = Reflect.get(target, prop, target);
+          return typeof value === "function" ? value.bind(target) : value;
+        },
+      });
+  var __hfBaseHyperframes = window.__hyperframes;
+  var __hfScopedHyperframes = !__hfBaseHyperframes
+    ? __hfBaseHyperframes
+    : Object.assign({}, __hfBaseHyperframes, {
+        assetUrl: function(path) {
+          var page = window.document.baseURI;
+          return new URL(path, __hfCompositionSrc ? new URL(__hfCompositionSrc, page) : page).href;
+        },
+        getVariables: function() {
+          var byComp = window.__hfVariablesByComp;
+          var scoped = byComp && __hfTimelineCompId ? byComp[__hfTimelineCompId] : null;
+          return scoped ? Object.assign({}, scoped) : {};
+        },
+      });
+  var __hfRun = function() {
+    var report = window.__hfScriptState;
+    if (typeof report === "function") report("start", __hfCompositionSrc || "index.html");
+    try {
+      (function(document, gsap, window, __hyperframes) {
+                     
+
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#tc-l1", { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "power2.out" }, 0.3);
+    tl.fromTo("#tc-l2", { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "power2.out" }, 1.1);
+    tl.fromTo("#tc-rule", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.6, ease: "power2.inOut" }, 2.0);
+    tl.fromTo("#tc-sub", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.7, ease: "power2.out" }, 2.4);
+    tl.fromTo("#tc-frame", { scale: 1 }, { scale: 1.015, duration: 5.0, ease: "none" }, 0);
+    window.__timelines["title"] = tl;
+  
+                   
+      }).call(window, __hfScopedDocument, __hfScopedGsap, __hfScopedWindow, __hfScopedHyperframes);
+    } catch (_err) {
+      console.error(__hfErrorLabel, __hfCompId, _err);
+    } finally {
+      if (typeof report === "function") report("finish", __hfCompositionSrc || "index.html");
+    }
+  };
+                                                                                                   
+                                                                                                         
+  var __hfRecordAnimations = function(run) {
+    if (window.__hfSceneAnimations === undefined) {
+      window.__hfSceneAnimations = window.document.querySelector("meta[name=\"hf-scene-parts\"]")
+        ? {}
+        : null;
+    }
+    var byComp = window.__hfSceneAnimations;
+    var globalTimeline = __hfBaseGsap && __hfBaseGsap.globalTimeline;
+    if (!byComp || !globalTimeline || !__hfTimelineCompId) return run();
+    var before = globalTimeline.getChildren(false);
+                                                                                        
+    var autoRemove = globalTimeline.autoRemoveChildren;
+    globalTimeline.autoRemoveChildren = false;
+    run();
+    globalTimeline.autoRemoveChildren = autoRemove;
+    var recorded = (byComp[__hfTimelineCompId] = byComp[__hfTimelineCompId] || []);
+    globalTimeline.getChildren(false).forEach(function(animation) {
+      if (before.indexOf(animation) >= 0) return;
+      recorded.push(animation);
+                                                                                                                    
+      if (autoRemove && !animation.getChildren && animation.totalProgress() === 1) globalTimeline.remove(animation);
+    });
+  };
+  __hfFindRoot();
+  __hfRecordAnimations(__hfRun);
+})();</script><script type="text/hf-after-fonts" data-hf-scene="diagram">(function(){
+  (function(){ "use strict";(()=>{function q(e){return e?/[\w-]/.test(e)||e.charCodeAt(0)>=128:!1}function L(e){return e===" "||e==="	"||e===`
+`||e==="\r"||e==="\f"}var Y=/^[0-9a-fA-F]{1,6}/;function Z(e){let n=e>=55296&&e<=57343;return e===0||e>1114111||n?65533:e}function K(e,n){return e[n]==="\r"&&e[n+1]===`
+`?n+2:L(e[n])?n+1:n}function T(e,n){let t=e[n+1];if(t===void 0||/[\n\r\f]/.test(t))return null;let s=Y.exec(e.slice(n+1,n+7));if(!s)return{value:t,end:n+2};let r=Z(Number.parseInt(s[0],16));return{value:String.fromCodePoint(r),end:K(e,n+1+s[0].length)}}function ee(e,n){let t=r=>q(r)&&!/[0-9-]/.test(r),s=r=>e[r]==="\\"&&T(e,r)!==null;return e[n]==="-"?e[n+1]==="-"||t(e[n+1])||s(n+1):t(e[n])||s(n)}function C(e,n){let t=n;for(;e.startsWith("/*",t);){let s=e.indexOf("*/",t+2);t=s<0?e.length:s+2}return t}function I(e,n){let t=C(e,n);for(;L(e[t]);)t=C(e,t+1);return t}function y(e,n){if(!ee(e,n))return null;let t=n,s="";for(;t<e.length;){let r=e[t];if(r==="\\"){let i=T(e,t);if(!i)break;s+=i.value,t=i.end;continue}if(!q(r))break;s+=r,t+=1}return t===n?null:{value:s,end:t}}var $=45;function O(e){return e>=48&&e<=57}function ne(e){return e>=128||e===$||e===95||O(e)||e>=65&&e<=90||e>=97&&e<=122}function te(e,n){let t=e.charCodeAt(n);return t>=1&&t<=31||t===127?!0:O(t)?n===0||n===1&&e.charCodeAt(0)===$:!1}function x(e){let n="";for(let t=0;t<e.length;t+=1){let s=e.charCodeAt(t),r=e[t];s===0?n+="\uFFFD":te(e,t)?n+=`\\${s.toString(16)} `:t===0&&e.length===1&&s===$?n+=`\\${r}`:ne(s)?n+=r:n+=`\\${r}`}return n}var A=-1,R=-2,M=/\\(?:[0-9a-fA-F]{1,6}(?:\r\n|[ \t\r\n\f])?|[\s\S])/y;function H(e){let n=e.length,t=new Int32Array(n+2).fill(A);for(let o=n-2;o>=0;o-=1)t[o]=e[o]==="*"&&e[o+1]==="/"?o:t[o+1];let s=o=>{let l=t[o+2];return l===A?A:l+2},r=(o,l,S)=>{let W=[],h=l,k;for(;;){if(h>=n){k=A;break}if(o[h]!==R){k=o[h];break}W.push(h);let w=S(h);if(typeof w!="number"){k=w[0];break}h=w}for(let w of W)o[w]=k;return k},i={'"':new Int32Array(n).fill(R),"'":new Int32Array(n).fill(R)},a=(o,l)=>r(i[o],l,S=>e[S]===o?[S]:e[S]==="\\"?S+1<n?S+2:[A]:S+1),f=o=>{let l=a(e[o],o+1);return l===A?A:l+1},g=o=>{let l=e[o];return l==="/"&&e[o+1]==="*"?s(o):l==='"'||l==="'"?f(o):l!=="\\"?o+1:o+1<n?o+2:A},m=new Int32Array(n).fill(R),p=o=>r(m,o,l=>{if(e[l]==="]")return[l];let S=g(l);return S===A?[A]:S}),c=o=>(M.lastIndex=o,M.test(e)?M.lastIndex:A),u=o=>{let l=p(o+1);return l===A?A:l+1},d=o=>{let l=e[o];return l==="/"?e[o+1]==="*"?s(o):A:l==="\\"?c(o):l==='"'||l==="'"?f(o):l==="["?u(o):A},b=[];for(let o=0;o<n;){let l=d(o);l===A?o+=1:(b.push([o,l]),o=l)}return b}function U(e){let n=new Array(e.length).fill(!0);for(let[t,s]of H(e))n.fill(!1,t,s);return n}function j(e){let n=[];if(!e.includes("#"))return n;let t=U(e);for(let s=0;s<e.length;s+=1){if(!t[s]||e[s]!=="#")continue;let r=y(e,s+1);r&&(n.push(r.value),s=r.end-1)}return n}function V(e,n,t){if(n.length===0||!e.includes("#"))return e;let s=new Set(n),r=U(e),i="",a=0;for(;a<e.length;){let f=r[a]&&e[a]==="#"?y(e,a+1):null;f&&s.has(f.value)?(i+=t(f.value,e.slice(a,f.end)),a=f.end):(i+=e[a],a+=1)}return i}function re(e){let n="";for(let t=0;t<e.length;t+=1){if(e[t]==="\\"){let s=e[t+1];if(s!==void 0&&/[\n\r\f]/.test(s)){t=K(e,t+1)-1;continue}let r=T(e,t);if(r){n+=r.value,t=r.end-1;continue}}n+=e[t]}return n}function F(e){return Array.from(e,n=>{let t=n.charCodeAt(0);return t===0?"\uFFFD":t<32||t===127||n==="<"?`\\${t.toString(16)} `:n==='"'||n==="\\"?`\\${n}`:n}).join("")}function se(e,n){return e?{kind:"any"}:n===void 0?{kind:"none"}:{kind:"named",prefix:n}}function ie(e,n){return e[n]==="|"&&e[n+1]!=="="}function oe(e,n){let t=e[n]==="*",s=t?{value:"*",end:n+1}:y(e,n),r=C(e,s?.end??n);if(!ie(e,r))return t?null:s?{token:s,namespace:{kind:"none"}}:null;let i=y(e,C(e,r+1));return i?{token:i,namespace:se(t,s?.value)}:null}function ae(e){if(e[0]!=="[")return null;let n=I(e,1),t=oe(e,n);if(!t)return null;let{token:s,namespace:r}=t;return{name:s.value,rawName:e.slice(n,s.end),namespace:r,end:s.end}}function ue(e,n){let t=/^(?:"((?:\\[\s\S]|[^"\\])*)"|'((?:\\[\s\S]|[^'\\])*)')/.exec(e.slice(n));return t?{value:re(t[1]??t[2]),end:n+t[0].length}:y(e,n)}function le(e,n){let t=I(e,n),s=y(e,t);if(s){if(!/^[is]$/i.test(s.value))return null;t=I(e,s.end)}return e[t]!=="]"||t!==e.length-1?null:{flag:s?.value}}function z(e){let n=ae(e);if(!n)return null;let t=I(e,n.end),r=["=","~=","|=","^=","$=","*="].find(f=>e.startsWith(f,t));if(!r)return null;let i=ue(e,I(e,t+r.length));if(!i)return null;let a=le(e,i.end);return a?{name:n.name,rawName:n.rawName,namespace:n.namespace,operator:r,value:i.value,flag:a.flag}:null}function _(e,n){let t="",s=0;for(let[r,i]of H(e))e[r]==="["&&(t+=e.slice(s,r)+n(e.slice(r,i)),s=i);return t+e.slice(s)}var fe="data-hf-svg-reference-aliases",v=e=>e.replace(/[A-Z]/g,n=>n.toLowerCase()),G=(e,n)=>JSON.stringify([v(e),n]),D=new WeakMap;function P(e,n,t){let s=e.get(n);s||e.set(n,s={all:[],lookups:new Map}),s.all.push(t)}function de(e,n){let{namespaceURI:t}=n;t===null&&P(e.unprefixed,v(n.name),n),P(e.anyNamespace,v(n.localName),n),P(e.inNamespace,G(n.localName,t),n)}function ge(e){let n=D.get(e);if(n)return n;n={everyRecordedId:new Set,renamedIdAlternatives:new Map,unprefixed:new Map,anyNamespace:new Map,inNamespace:new Map};let t=new Map,s=new Set;for(let r of e){if(r.name==="id"&&n.everyRecordedId.add(r.before),r.before===r.after)continue;let i=JSON.stringify([r.name,r.localName,r.namespaceURI,r.before,r.after]);if(s.has(i)||(s.add(i),de(n,r),r.name!=="id"))continue;let a=t.get(r.before);a||t.set(r.before,a=new Set([`#${x(r.before)}`])),a.add(`#${x(r.after)}`)}for(let[r,i]of t)n.renamedIdAlternatives.set(r,`:is(${[...i].join(", ")})`);return D.set(e,n),n}var me=e=>e,J=e=>e.split("").reverse().join(""),pe=/[ \t\r\n\f]+/;function Q(e,n,t){let s=e.lookups.get(n);if(s)return s;let r=e.all.map((i,a)=>[t(i.before),a]);return r.sort(([i],[a])=>i<a?-1:i>a?1:0),s={keys:r.map(([i])=>i),at:r.map(([,i])=>i)},e.lookups.set(n,s),s}function N({keys:e,at:n},t,s=!1){let r=0;for(let a=e.length;r<a;){let f=r+a>>>1;e[f]<t?r=f+1:a=f}let i=[];for(let a=r;a<e.length&&(s?e[a]===t:e[a].startsWith(t));a++)i.push(n[a]);return i}function be(e,n,t,s){let r=e.lookups.get(n);if(!r){r=new Map;for(let[i,a]of e.all.entries())for(let f of new Set(t(a.before).split(pe))){let g=r.get(f);g?g.push(i):r.set(f,[i])}e.lookups.set(n,r)}return r.get(s)??[]}var E=({entry:e,fold:n,id:t})=>Q(e,t("^="),n),Ae={"=":e=>N(E(e),e.value,!0),"^=":e=>N(E(e),e.value),"$=":({entry:e,value:n,fold:t,id:s})=>N(Q(e,s("$="),r=>J(t(r))),J(n)),"|=":e=>[...N(E(e),e.value,!0),...N(E(e),`${e.value}-`)],"~=":({entry:e,value:n,fold:t,id:s})=>be(e,s("~="),t,n),"*=":({entry:e,value:n,fold:t,chargeScan:s})=>e.all.flatMap((r,i)=>(s?.(r.before.length),t(r.before).includes(n)?[i]:[]))};function Se(e,{operator:n,value:t,flag:s},r){if(!t&&n!=="="&&n!=="|=")return[];let i=s?.toLowerCase()==="i",a=i?v:me,f=g=>i?`${g} i`:g;return Ae[n]({entry:e,value:a(t),fold:a,id:f,chargeScan:r})}function he(e,{name:n,namespace:t},s){if(t.kind==="none")return e.unprefixed.get(v(n));if(t.kind==="any")return e.anyNamespace.get(v(n));let r=s.get(t.prefix);return r===void 0?void 0:e.inNamespace.get(G(n,r))}function ye(e,n,t,s){let r=he(e,n,t);return r?Se(r,n,s).sort((i,a)=>i-a).map(i=>r.all[i]):[]}function B(e,n,t,s,r,i){let a=ge(t),f=c=>{let u=z(c);if(!u||u.namespace.kind==="named"!=(s!==void 0))return c;let{rawName:d,flag:b}=u,o=new Set([c]);for(let l of ye(a,u,s,i)){let S=`[${d}="${F(l.after)}"${b?` ${b}`:""}]`;o.has(S)||(r?.(S.length+(o.size===1?7:2)),o.add(S))}return o.size===1?c:`:is(${[...o].join(", ")})`};if(s)return _(e,f);let g=new Map(n.map(({id:c,replacement:u})=>[c,u])),m=j(e).filter(c=>g.has(c)||a.renamedIdAlternatives.has(c)),p=V(e,m,(c,u)=>{let d=g.get(c)??a.renamedIdAlternatives.get(c);return r?.(d.length-u.length),d});return _(p,f)}function ve(e,n,t=!0){let s=[],i=(t?[...e.querySelectorAll(`[${n}]`)]:[]).map(f=>f.getAttribute(n)),a=e.getAttribute?.(n);a&&i.unshift(a);for(let f of i){let g;try{g=JSON.parse(f)}catch{continue}if(!Array.isArray(g))continue;let m=g;for(let p of m){if(!ke(p))continue;let{name:c,localName:u,namespaceURI:d,before:b,after:o}=p;s.push({name:c,localName:u,namespaceURI:d,before:b,after:o})}}return s}function ke(e){if(!e||typeof e!="object")return!1;let{name:n,localName:t,namespaceURI:s,before:r,after:i}=e;return typeof n=="string"&&typeof t=="string"&&(s===null||typeof s=="string")&&typeof r=="string"&&typeof i=="string"}function we(e){let n=[],t=[],s=!1,r,i=new WeakMap,a=(m,p)=>{for(let c of m){if("selectorText"in c){let u=c,d=i.get(u),b=u.selectorText,o=d?.applied===b?d.authored:b,l=B(o,[],t,p);l!==b&&(u.selectorText=l),l===o?i.delete(u):i.set(u,{authored:o,applied:u.selectorText})}"cssRules"in c&&a(c.cssRules,p)}},f=()=>{if(t.length)for(let m of e.document.styleSheets){let p;try{p=m.cssRules}catch{continue}let c=new Map;for(let u of p){if(!("namespaceURI"in u))continue;let{prefix:d,namespaceURI:b}=u;d&&c.set(d,b||null)}c.size&&a(p,c)}},g={rewrite:(m,p=[])=>{if(typeof m!="string"||!m.includes("#")&&!m.includes("["))return m;let c=B(m,p.length?[...p,...n]:n,t);if(c!==m){if(!r){let u=e.document.createElement("div");r=u.matches.bind(u)}r(m)}return c},refresh(){t=ve(e.document,fe).filter(u=>u.before!==u.after);let m=new Set(t.filter(u=>u.name==="id").map(u=>u.before)),p=new Set;n=[];for(let u of e.document.querySelectorAll("[data-hf-authored-id][id]")){let d=u.getAttribute("data-hf-authored-id");if(!d||d===u.id||p.has(d)||m.has(d))continue;p.add(d);let b=F(d);n.push({id:d,replacement:`:is(#${x(d)}, [data-hf-authored-id="${b}"])`})}if(f(),s||!n.length&&!t.length)return;let c=e.Element.prototype;c.querySelector=new Proxy(c.querySelector,{apply(u,d,b){return Reflect.apply(u,d,[g.rewrite(b[0])])}}),c.querySelectorAll=new Proxy(c.querySelectorAll,{apply(u,d,b){return Reflect.apply(u,d,[g.rewrite(b[0])])}}),s=!0}};e.__hfSvgSelectorAliases=g,g.refresh()}function X(){let e=window;e.__hfSvgSelectorAliases||we(e)}X();})();
+ })();
+  var __hfCompId = "diagram";
+  var __hfTimelineCompId = "diagram";
+  var __hfErrorLabel = "[HyperFrames] composition script error:";
+  var __hfAuthoredRootId = "root";
+  var __hfCompositionSrc = "compositions/diagram.html";
+  var __hfAuthoredRootAttr = "data-hf-authored-id";
+  var __hfEscapeAttr = function(value) {
+    return (value + "").replace(/\\/g, "\\\\").replace(/"/g, "\\\"");
+  };
+  var __hfRootSelector = "[data-composition-id=\"diagram\"]" || (__hfCompId
+    ? '[data-composition-id="' + __hfEscapeAttr(__hfCompId) + '"]'
+    : "");
+  var __hfRoot = null;
+  var __hfRootSelectorPattern = "\\[\\s*data-composition-id\\s*=\\s*(?:\"diagram\"|'diagram')\\s*\\]";
+  var __hfTimelineRootSelectorPattern = "\\[\\s*data-composition-id\\s*=\\s*(?:\"diagram\"|'diagram')\\s*\\]";
+  var __hfTimingSelectorPattern = "\\s*\\[\\s*data-(?:start|duration)\\s*=\\s*(?:\"[^\"]*\"|'[^']*')\\s*\\]";
+  var __hfAuthoredRootSelector = __hfAuthoredRootId
+    ? "[" + __hfAuthoredRootAttr + '="' + __hfEscapeAttr(__hfAuthoredRootId) + '"]'
+    : "";
+  var __hfAuthoredRootEntries = __hfAuthoredRootSelector
+    ? [{ id: __hfAuthoredRootId, replacement: __hfAuthoredRootSelector }]
+    : [];
+  var __hfRootSelectorText = function() { return __hfRootSelector; };
+  var __hfNormalizeSelector = function(selector) {
+    if (!__hfCompId || typeof selector !== "string") return selector;
+    var normalized = selector
+      .replace(new RegExp(__hfRootSelectorPattern + '(?:' + __hfTimingSelectorPattern + ')+', 'g'), __hfRootSelectorText)
+      .replace(new RegExp('(?:' + __hfTimingSelectorPattern + ')+' + __hfRootSelectorPattern, 'g'), __hfRootSelectorText)
+      .replace(new RegExp(__hfRootSelectorPattern, 'g'), __hfRootSelectorText);
+    if (__hfTimelineCompId !== __hfCompId) {
+      normalized = normalized.replace(new RegExp(__hfTimelineRootSelectorPattern, 'g'), __hfRootSelectorText);
+    }
+    return window.__hfSvgSelectorAliases.rewrite(normalized, __hfAuthoredRootEntries);
+  };
+  var __hfFindRoot = function() {
+    if (!__hfRoot && __hfRootSelector) {
+      __hfRoot = window.document.querySelector(__hfRootSelector);
+    }
+    return __hfRoot;
+  };
+  var __hfContains = function(node) {
+    var root = __hfFindRoot();
+    return !root || node === root || root.contains(node);
+  };
+  var __hfQueryAll = function(selector) {
+    var root = __hfFindRoot();
+    if (!root || typeof selector !== "string") {
+      return window.document.querySelectorAll(selector);
+    }
+    return Array.prototype.filter.call(window.document.querySelectorAll(__hfNormalizeSelector(selector)), function(node) {
+      return __hfContains(node);
+    });
+  };
+  var __hfQueryOne = function(selector) {
+    var matches = __hfQueryAll(selector);
+    return matches[0] || null;
+  };
+  var __hfGetElementById = function(id) {
+    var found = window.document.getElementById(id);
+    if (found && __hfContains(found)) return found;
+    var root = __hfFindRoot();
+    if (!root) return found || null;
+    var idValue = id + "";
+    if (__hfAuthoredRootId && __hfAuthoredRootId === idValue && root.getAttribute && root.getAttribute(__hfAuthoredRootAttr) === idValue) {
+      return root;
+    }
+    if (root.id === idValue) return root;
+    if (typeof root.querySelector !== "function") return null;
+    try {
+      var authoredRootMatch = root.querySelector('[' + __hfAuthoredRootAttr + '="' + __hfEscapeAttr(idValue) + '"]');
+      if (authoredRootMatch) return authoredRootMatch;
+    } catch {}
+    if (typeof CSS !== "undefined" && CSS && typeof CSS.escape === "function") {
+      try {
+        return root.querySelector("#" + CSS.escape(idValue)) || null;
+      } catch {}
+    }
+    try {
+      return root.querySelector('[id="' + __hfEscapeAttr(idValue) + '"]') || null;
+    } catch {}
+    return null;
+  };
+  var __hfScopedDocument = typeof Proxy === "function"
+    ? new Proxy(window.document, {
+        get: function(target, prop, receiver) {
+          if (prop === "querySelector") return __hfQueryOne;
+          if (prop === "querySelectorAll") return __hfQueryAll;
+          if (prop === "getElementById") return __hfGetElementById;
+          var value = Reflect.get(target, prop, target);
+          return typeof value === "function" ? value.bind(target) : value;
+        },
+      })
+    : window.document;
+  var __hfTimelineRegistryProxy = null;
+  var __hfGetTimelineRegistry = function() {
+    window.__timelines = window.__timelines || {};
+    if (!__hfCompId || __hfCompId === __hfTimelineCompId || typeof Proxy !== "function") {
+      return window.__timelines;
+    }
+    if (!__hfTimelineRegistryProxy) {
+      __hfTimelineRegistryProxy = new Proxy(window.__timelines, {
+        get: function(target, prop, receiver) {
+          if (prop !== __hfCompId) {
+            return Reflect.get(target, prop, target);
+          }
+          var runtimeValue = Reflect.get(target, __hfTimelineCompId, target);
+          return runtimeValue === undefined ? Reflect.get(target, prop, target) : runtimeValue;
+        },
+        set: function(target, prop, value, receiver) {
+          if (prop !== __hfCompId) {
+            return Reflect.set(target, prop, value, target);
+          }
+                                                                            
+                                                                              
+                                                                                
+                                                                                 
+          var authoredValue = Reflect.get(target, __hfCompId, target);
+          var ownsAuthored =
+            authoredValue === undefined ||
+            authoredValue === Reflect.get(target, __hfTimelineCompId, target);
+          var runtimeSet = Reflect.set(target, __hfTimelineCompId, value, target);
+          if (!ownsAuthored) return runtimeSet;
+          return Reflect.set(target, __hfCompId, value, target) && runtimeSet;
+        },
+      });
+    }
+    return __hfTimelineRegistryProxy;
+  };
+  var __hfScopedWindow = typeof Proxy === "function"
+    ? new Proxy(window, {
+        get: function(target, prop, receiver) {
+          if (prop === "__timelines") return __hfGetTimelineRegistry();
+                                                                               
+                                                                           
+                                                                         
+                                                                                
+                                                                                
+                                                                          
+                                                                   
+                                                                               
+                                                                       
+          if (prop === "__hyperframes") return __hfScopedHyperframes;
+                                                                             
+                                                                               
+                                                                               
+                                                                     
+                                                                                
+                                                                              
+                                                         
+            
+                                                                             
+                                                                            
+                                                                             
+                                                                 
+          var value = Reflect.get(target, prop, target);
+          return typeof value === "function" && value.prototype === undefined
+            ? value.bind(target)
+            : value;
+        },
+        set: function(target, prop, value, receiver) {
+          if (prop === "__timelines") {
+                                                                        
+                                                                          
+                                                                           
+                                                                             
+            if (value === __hfTimelineRegistryProxy) return true;
+            target.__timelines = value || {};
+            __hfTimelineRegistryProxy = null;
+            return true;
+          }
+          return Reflect.set(target, prop, value, target);
+        },
+      })
+    : window;
+  var __hfResolveGsapTarget = function(target) {
+    if (typeof target !== "string" && !Array.isArray(target)) return target;
+    var resolved = typeof target === "string" ? __hfQueryAll(target) : target.reduce(function(resolved, item) {
+      if (typeof item === "string") {
+        return resolved.concat(Array.prototype.slice.call(__hfQueryAll(item)));
+      }
+      resolved.push(item);
+      return resolved;
+    }, []);
+    if (!resolved.length) {
+                                                                                              
+                                                                                               
+      var originalTarget = String(target);
+      resolved = [];
+      resolved.toString = function() { return originalTarget; };
+    }
+    return resolved;
+  };
+  var __hfScopeTimeline = function(timeline) {
+    if (!timeline || timeline.__hfScopedCompositionRoot === __hfFindRoot()) return timeline;
+    ["to", "from", "fromTo", "set"].forEach(function(method) {
+      var original = timeline[method];
+      if (typeof original !== "function") return;
+      timeline[method] = function(target) {
+        var args = Array.prototype.slice.call(arguments);
+        args[0] = __hfResolveGsapTarget(target);
+        return original.apply(timeline, args);
+      };
+    });
+    try {
+      Object.defineProperty(timeline, "__hfScopedCompositionRoot", {
+        value: __hfFindRoot(),
+        configurable: true,
+      });
+    } catch {
+                                                                              
+                                                                           
+                                                                    
+    }
+    return timeline;
+  };
+  var __hfBaseGsap = typeof gsap === "undefined" ? window.gsap : gsap;
+  var __hfScopedGsap = !__hfBaseGsap || typeof Proxy !== "function"
+    ? __hfBaseGsap
+    : new Proxy(__hfBaseGsap, {
+        get: function(target, prop, receiver) {
+          if (prop === "timeline") {
+            return function() {
+              return __hfScopeTimeline(target.timeline.apply(target, arguments));
+            };
+          }
+          if (prop === "to" || prop === "from" || prop === "fromTo" || prop === "set") {
+            return function(firstArg) {
+              var args = Array.prototype.slice.call(arguments);
+              args[0] = __hfResolveGsapTarget(firstArg);
+              return target[prop].apply(target, args);
+            };
+          }
+          if (prop === "utils" && target.utils && typeof Proxy === "function") {
+            return new Proxy(target.utils, {
+              get: function(utilsTarget, utilsProp, utilsReceiver) {
+                if (utilsProp === "toArray") {
+                  return function(firstArg) {
+                    var args = Array.prototype.slice.call(arguments);
+                    args[0] = __hfResolveGsapTarget(firstArg);
+                    return utilsTarget.toArray.apply(utilsTarget, args);
+                  };
+                }
+                if (utilsProp === "selector") {
+                  return function(base) {
+                    var baseEl = typeof base === "string" ? __hfQueryOne(base) : base;
+                    var root = baseEl || __hfFindRoot();
+                    return function(selector) {
+                      if (!root || typeof selector !== "string") return [];
+                      return Array.prototype.filter.call(
+                        window.document.querySelectorAll(__hfNormalizeSelector(selector)),
+                        function(node) {
+                          return node === root || (typeof root.contains === "function" && root.contains(node));
+                        },
+                      );
+                    };
+                  };
+                }
+                var value = Reflect.get(utilsTarget, utilsProp, utilsTarget);
+                return typeof value === "function" ? value.bind(utilsTarget) : value;
+              },
+            });
+          }
+          var value = Reflect.get(target, prop, target);
+          return typeof value === "function" ? value.bind(target) : value;
+        },
+      });
+  var __hfBaseHyperframes = window.__hyperframes;
+  var __hfScopedHyperframes = !__hfBaseHyperframes
+    ? __hfBaseHyperframes
+    : Object.assign({}, __hfBaseHyperframes, {
+        assetUrl: function(path) {
+          var page = window.document.baseURI;
+          return new URL(path, __hfCompositionSrc ? new URL(__hfCompositionSrc, page) : page).href;
+        },
+        getVariables: function() {
+          var byComp = window.__hfVariablesByComp;
+          var scoped = byComp && __hfTimelineCompId ? byComp[__hfTimelineCompId] : null;
+          return scoped ? Object.assign({}, scoped) : {};
+        },
+      });
+  var __hfRun = function() {
+    var report = window.__hfScriptState;
+    if (typeof report === "function") report("start", __hfCompositionSrc || "index.html");
+    try {
+      (function(document, gsap, window, __hyperframes) {
+                     
+
+                                                                                           
+    const tl = gsap.timeline({ paused: true });
+    const ease = "power2.out";
+
+                                                                                         
+    tl.fromTo("#dg-frame", { scale: 1 }, { scale: 1.012, duration: 45.9, ease: "none" }, 0);
+
+                                                 
+    tl.to("#dg-card1", { opacity: 1, duration: 0.6, ease }, 0.3);
+    tl.to("#dg-img1", { opacity: 1, duration: 0.8, ease }, 0.4);
+    tl.fromTo("#dg-name1", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease }, 1.2);           
+    tl.fromTo("#dg-sub1", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease }, 1.7);                               
+
+                                                                                
+    tl.to(["#dg-card2", "#dg-card3"], { opacity: 0.18, duration: 1.0, ease: "sine.inOut", stagger: 0.4 }, 4.8);
+
+                                                   
+    tl.to("#dg-card2", { opacity: 1, duration: 0.6, ease }, 12.0);
+    tl.to("#dg-img2", { opacity: 1, duration: 0.8, ease }, 12.1);
+    tl.fromTo("#dg-name2", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease }, 12.7);           
+    tl.fromTo("#dg-sub2", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease }, 13.2);           
+
+                                                                                                 
+    tl.to("#dg-card1", { opacity: 0.55, duration: 0.8, ease: "sine.inOut" }, 14.8);
+                                                                                     
+    tl.fromTo("#dg-heading", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.8, ease }, 19.7);
+    tl.to("#dg-card1", { opacity: 1, duration: 0.8, ease: "sine.inOut" }, 19.7);
+
+                                                   
+    tl.fromTo("#dg-card2", { boxShadow: "0 0 0px 0px rgba(255,176,32,0)" }, { boxShadow: "0 0 48px 6px rgba(255,176,32,0.45)", duration: 0.7, ease: "sine.inOut" }, 25.2);
+    tl.to("#dg-card2", { boxShadow: "0 0 0px 0px rgba(255,176,32,0)", duration: 1.6, ease: "sine.inOut" }, 27.0);
+
+                                                      
+    tl.to("#dg-card3", { opacity: 1, duration: 0.6, ease }, 28.3);
+    tl.to("#dg-img3", { opacity: 1, duration: 0.8, ease }, 28.4);
+    tl.fromTo("#dg-name3", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease }, 29.0);
+    tl.fromTo("#dg-sub3", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease }, 29.5);
+
+                                                            
+    tl.to("#dg-arrow1", { opacity: 1, duration: 0.01 }, 30.2);
+    tl.fromTo("#dg-arrow1-svg", { clipPath: "inset(-10px 100% -10px -10px)" }, { clipPath: "inset(-10px -10px -10px -10px)", duration: 0.8, ease: "power2.inOut" }, 30.2);
+    tl.fromTo("#dg-arrow1-label", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease }, 30.5);
+
+                                                                                                                        
+    [32.92, 33.88, 34.6, 35.24].forEach((t) => {
+      tl.fromTo("#dg-arrow1-svg", { scale: 1, filter: "drop-shadow(0 0 0px rgba(255,176,32,0))" },
+        { scale: 1.08, filter: "drop-shadow(0 0 10px rgba(255,176,32,0.9))", duration: 0.18, ease: "sine.out", yoyo: true, repeat: 1, immediateRender: false }, t);
+    });
+
+                                                            
+    tl.to("#dg-arrow2", { opacity: 1, duration: 0.01 }, 37.3);
+    tl.fromTo("#dg-arrow2-svg", { clipPath: "inset(-10px 100% -10px -10px)" }, { clipPath: "inset(-10px -10px -10px -10px)", duration: 0.8, ease: "power2.inOut" }, 37.3);
+    tl.fromTo("#dg-arrow2-label", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease }, 37.6);
+
+                                                                                         
+    tl.to("#dg-loop", { opacity: 1, duration: 0.01 }, 41.3);
+    tl.fromTo("#dg-loop", { clipPath: "inset(-20px -20px -20px 100%)" }, { clipPath: "inset(-20px -20px -20px -40px)", duration: 1.6, ease: "power1.inOut" }, 41.3);
+                     
+    tl.fromTo("#dg-caption", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.7, ease }, 43.0);
+
+    window.__timelines["diagram"] = tl;
+  
+                   
+      }).call(window, __hfScopedDocument, __hfScopedGsap, __hfScopedWindow, __hfScopedHyperframes);
+    } catch (_err) {
+      console.error(__hfErrorLabel, __hfCompId, _err);
+    } finally {
+      if (typeof report === "function") report("finish", __hfCompositionSrc || "index.html");
+    }
+  };
+                                                                                                   
+                                                                                                         
+  var __hfRecordAnimations = function(run) {
+    if (window.__hfSceneAnimations === undefined) {
+      window.__hfSceneAnimations = window.document.querySelector("meta[name=\"hf-scene-parts\"]")
+        ? {}
+        : null;
+    }
+    var byComp = window.__hfSceneAnimations;
+    var globalTimeline = __hfBaseGsap && __hfBaseGsap.globalTimeline;
+    if (!byComp || !globalTimeline || !__hfTimelineCompId) return run();
+    var before = globalTimeline.getChildren(false);
+                                                                                        
+    var autoRemove = globalTimeline.autoRemoveChildren;
+    globalTimeline.autoRemoveChildren = false;
+    run();
+    globalTimeline.autoRemoveChildren = autoRemove;
+    var recorded = (byComp[__hfTimelineCompId] = byComp[__hfTimelineCompId] || []);
+    globalTimeline.getChildren(false).forEach(function(animation) {
+      if (before.indexOf(animation) >= 0) return;
+      recorded.push(animation);
+                                                                                                                    
+      if (autoRemove && !animation.getChildren && animation.totalProgress() === 1) globalTimeline.remove(animation);
+    });
+  };
+  __hfFindRoot();
+  __hfRecordAnimations(__hfRun);
+})();</script><script type="text/hf-after-fonts" data-hf-scene="hud">(function(){
+  (function(){ "use strict";(()=>{function q(e){return e?/[\w-]/.test(e)||e.charCodeAt(0)>=128:!1}function L(e){return e===" "||e==="	"||e===`
+`||e==="\r"||e==="\f"}var Y=/^[0-9a-fA-F]{1,6}/;function Z(e){let n=e>=55296&&e<=57343;return e===0||e>1114111||n?65533:e}function K(e,n){return e[n]==="\r"&&e[n+1]===`
+`?n+2:L(e[n])?n+1:n}function T(e,n){let t=e[n+1];if(t===void 0||/[\n\r\f]/.test(t))return null;let s=Y.exec(e.slice(n+1,n+7));if(!s)return{value:t,end:n+2};let r=Z(Number.parseInt(s[0],16));return{value:String.fromCodePoint(r),end:K(e,n+1+s[0].length)}}function ee(e,n){let t=r=>q(r)&&!/[0-9-]/.test(r),s=r=>e[r]==="\\"&&T(e,r)!==null;return e[n]==="-"?e[n+1]==="-"||t(e[n+1])||s(n+1):t(e[n])||s(n)}function C(e,n){let t=n;for(;e.startsWith("/*",t);){let s=e.indexOf("*/",t+2);t=s<0?e.length:s+2}return t}function I(e,n){let t=C(e,n);for(;L(e[t]);)t=C(e,t+1);return t}function y(e,n){if(!ee(e,n))return null;let t=n,s="";for(;t<e.length;){let r=e[t];if(r==="\\"){let i=T(e,t);if(!i)break;s+=i.value,t=i.end;continue}if(!q(r))break;s+=r,t+=1}return t===n?null:{value:s,end:t}}var $=45;function O(e){return e>=48&&e<=57}function ne(e){return e>=128||e===$||e===95||O(e)||e>=65&&e<=90||e>=97&&e<=122}function te(e,n){let t=e.charCodeAt(n);return t>=1&&t<=31||t===127?!0:O(t)?n===0||n===1&&e.charCodeAt(0)===$:!1}function x(e){let n="";for(let t=0;t<e.length;t+=1){let s=e.charCodeAt(t),r=e[t];s===0?n+="\uFFFD":te(e,t)?n+=`\\${s.toString(16)} `:t===0&&e.length===1&&s===$?n+=`\\${r}`:ne(s)?n+=r:n+=`\\${r}`}return n}var A=-1,R=-2,M=/\\(?:[0-9a-fA-F]{1,6}(?:\r\n|[ \t\r\n\f])?|[\s\S])/y;function H(e){let n=e.length,t=new Int32Array(n+2).fill(A);for(let o=n-2;o>=0;o-=1)t[o]=e[o]==="*"&&e[o+1]==="/"?o:t[o+1];let s=o=>{let l=t[o+2];return l===A?A:l+2},r=(o,l,S)=>{let W=[],h=l,k;for(;;){if(h>=n){k=A;break}if(o[h]!==R){k=o[h];break}W.push(h);let w=S(h);if(typeof w!="number"){k=w[0];break}h=w}for(let w of W)o[w]=k;return k},i={'"':new Int32Array(n).fill(R),"'":new Int32Array(n).fill(R)},a=(o,l)=>r(i[o],l,S=>e[S]===o?[S]:e[S]==="\\"?S+1<n?S+2:[A]:S+1),f=o=>{let l=a(e[o],o+1);return l===A?A:l+1},g=o=>{let l=e[o];return l==="/"&&e[o+1]==="*"?s(o):l==='"'||l==="'"?f(o):l!=="\\"?o+1:o+1<n?o+2:A},m=new Int32Array(n).fill(R),p=o=>r(m,o,l=>{if(e[l]==="]")return[l];let S=g(l);return S===A?[A]:S}),c=o=>(M.lastIndex=o,M.test(e)?M.lastIndex:A),u=o=>{let l=p(o+1);return l===A?A:l+1},d=o=>{let l=e[o];return l==="/"?e[o+1]==="*"?s(o):A:l==="\\"?c(o):l==='"'||l==="'"?f(o):l==="["?u(o):A},b=[];for(let o=0;o<n;){let l=d(o);l===A?o+=1:(b.push([o,l]),o=l)}return b}function U(e){let n=new Array(e.length).fill(!0);for(let[t,s]of H(e))n.fill(!1,t,s);return n}function j(e){let n=[];if(!e.includes("#"))return n;let t=U(e);for(let s=0;s<e.length;s+=1){if(!t[s]||e[s]!=="#")continue;let r=y(e,s+1);r&&(n.push(r.value),s=r.end-1)}return n}function V(e,n,t){if(n.length===0||!e.includes("#"))return e;let s=new Set(n),r=U(e),i="",a=0;for(;a<e.length;){let f=r[a]&&e[a]==="#"?y(e,a+1):null;f&&s.has(f.value)?(i+=t(f.value,e.slice(a,f.end)),a=f.end):(i+=e[a],a+=1)}return i}function re(e){let n="";for(let t=0;t<e.length;t+=1){if(e[t]==="\\"){let s=e[t+1];if(s!==void 0&&/[\n\r\f]/.test(s)){t=K(e,t+1)-1;continue}let r=T(e,t);if(r){n+=r.value,t=r.end-1;continue}}n+=e[t]}return n}function F(e){return Array.from(e,n=>{let t=n.charCodeAt(0);return t===0?"\uFFFD":t<32||t===127||n==="<"?`\\${t.toString(16)} `:n==='"'||n==="\\"?`\\${n}`:n}).join("")}function se(e,n){return e?{kind:"any"}:n===void 0?{kind:"none"}:{kind:"named",prefix:n}}function ie(e,n){return e[n]==="|"&&e[n+1]!=="="}function oe(e,n){let t=e[n]==="*",s=t?{value:"*",end:n+1}:y(e,n),r=C(e,s?.end??n);if(!ie(e,r))return t?null:s?{token:s,namespace:{kind:"none"}}:null;let i=y(e,C(e,r+1));return i?{token:i,namespace:se(t,s?.value)}:null}function ae(e){if(e[0]!=="[")return null;let n=I(e,1),t=oe(e,n);if(!t)return null;let{token:s,namespace:r}=t;return{name:s.value,rawName:e.slice(n,s.end),namespace:r,end:s.end}}function ue(e,n){let t=/^(?:"((?:\\[\s\S]|[^"\\])*)"|'((?:\\[\s\S]|[^'\\])*)')/.exec(e.slice(n));return t?{value:re(t[1]??t[2]),end:n+t[0].length}:y(e,n)}function le(e,n){let t=I(e,n),s=y(e,t);if(s){if(!/^[is]$/i.test(s.value))return null;t=I(e,s.end)}return e[t]!=="]"||t!==e.length-1?null:{flag:s?.value}}function z(e){let n=ae(e);if(!n)return null;let t=I(e,n.end),r=["=","~=","|=","^=","$=","*="].find(f=>e.startsWith(f,t));if(!r)return null;let i=ue(e,I(e,t+r.length));if(!i)return null;let a=le(e,i.end);return a?{name:n.name,rawName:n.rawName,namespace:n.namespace,operator:r,value:i.value,flag:a.flag}:null}function _(e,n){let t="",s=0;for(let[r,i]of H(e))e[r]==="["&&(t+=e.slice(s,r)+n(e.slice(r,i)),s=i);return t+e.slice(s)}var fe="data-hf-svg-reference-aliases",v=e=>e.replace(/[A-Z]/g,n=>n.toLowerCase()),G=(e,n)=>JSON.stringify([v(e),n]),D=new WeakMap;function P(e,n,t){let s=e.get(n);s||e.set(n,s={all:[],lookups:new Map}),s.all.push(t)}function de(e,n){let{namespaceURI:t}=n;t===null&&P(e.unprefixed,v(n.name),n),P(e.anyNamespace,v(n.localName),n),P(e.inNamespace,G(n.localName,t),n)}function ge(e){let n=D.get(e);if(n)return n;n={everyRecordedId:new Set,renamedIdAlternatives:new Map,unprefixed:new Map,anyNamespace:new Map,inNamespace:new Map};let t=new Map,s=new Set;for(let r of e){if(r.name==="id"&&n.everyRecordedId.add(r.before),r.before===r.after)continue;let i=JSON.stringify([r.name,r.localName,r.namespaceURI,r.before,r.after]);if(s.has(i)||(s.add(i),de(n,r),r.name!=="id"))continue;let a=t.get(r.before);a||t.set(r.before,a=new Set([`#${x(r.before)}`])),a.add(`#${x(r.after)}`)}for(let[r,i]of t)n.renamedIdAlternatives.set(r,`:is(${[...i].join(", ")})`);return D.set(e,n),n}var me=e=>e,J=e=>e.split("").reverse().join(""),pe=/[ \t\r\n\f]+/;function Q(e,n,t){let s=e.lookups.get(n);if(s)return s;let r=e.all.map((i,a)=>[t(i.before),a]);return r.sort(([i],[a])=>i<a?-1:i>a?1:0),s={keys:r.map(([i])=>i),at:r.map(([,i])=>i)},e.lookups.set(n,s),s}function N({keys:e,at:n},t,s=!1){let r=0;for(let a=e.length;r<a;){let f=r+a>>>1;e[f]<t?r=f+1:a=f}let i=[];for(let a=r;a<e.length&&(s?e[a]===t:e[a].startsWith(t));a++)i.push(n[a]);return i}function be(e,n,t,s){let r=e.lookups.get(n);if(!r){r=new Map;for(let[i,a]of e.all.entries())for(let f of new Set(t(a.before).split(pe))){let g=r.get(f);g?g.push(i):r.set(f,[i])}e.lookups.set(n,r)}return r.get(s)??[]}var E=({entry:e,fold:n,id:t})=>Q(e,t("^="),n),Ae={"=":e=>N(E(e),e.value,!0),"^=":e=>N(E(e),e.value),"$=":({entry:e,value:n,fold:t,id:s})=>N(Q(e,s("$="),r=>J(t(r))),J(n)),"|=":e=>[...N(E(e),e.value,!0),...N(E(e),`${e.value}-`)],"~=":({entry:e,value:n,fold:t,id:s})=>be(e,s("~="),t,n),"*=":({entry:e,value:n,fold:t,chargeScan:s})=>e.all.flatMap((r,i)=>(s?.(r.before.length),t(r.before).includes(n)?[i]:[]))};function Se(e,{operator:n,value:t,flag:s},r){if(!t&&n!=="="&&n!=="|=")return[];let i=s?.toLowerCase()==="i",a=i?v:me,f=g=>i?`${g} i`:g;return Ae[n]({entry:e,value:a(t),fold:a,id:f,chargeScan:r})}function he(e,{name:n,namespace:t},s){if(t.kind==="none")return e.unprefixed.get(v(n));if(t.kind==="any")return e.anyNamespace.get(v(n));let r=s.get(t.prefix);return r===void 0?void 0:e.inNamespace.get(G(n,r))}function ye(e,n,t,s){let r=he(e,n,t);return r?Se(r,n,s).sort((i,a)=>i-a).map(i=>r.all[i]):[]}function B(e,n,t,s,r,i){let a=ge(t),f=c=>{let u=z(c);if(!u||u.namespace.kind==="named"!=(s!==void 0))return c;let{rawName:d,flag:b}=u,o=new Set([c]);for(let l of ye(a,u,s,i)){let S=`[${d}="${F(l.after)}"${b?` ${b}`:""}]`;o.has(S)||(r?.(S.length+(o.size===1?7:2)),o.add(S))}return o.size===1?c:`:is(${[...o].join(", ")})`};if(s)return _(e,f);let g=new Map(n.map(({id:c,replacement:u})=>[c,u])),m=j(e).filter(c=>g.has(c)||a.renamedIdAlternatives.has(c)),p=V(e,m,(c,u)=>{let d=g.get(c)??a.renamedIdAlternatives.get(c);return r?.(d.length-u.length),d});return _(p,f)}function ve(e,n,t=!0){let s=[],i=(t?[...e.querySelectorAll(`[${n}]`)]:[]).map(f=>f.getAttribute(n)),a=e.getAttribute?.(n);a&&i.unshift(a);for(let f of i){let g;try{g=JSON.parse(f)}catch{continue}if(!Array.isArray(g))continue;let m=g;for(let p of m){if(!ke(p))continue;let{name:c,localName:u,namespaceURI:d,before:b,after:o}=p;s.push({name:c,localName:u,namespaceURI:d,before:b,after:o})}}return s}function ke(e){if(!e||typeof e!="object")return!1;let{name:n,localName:t,namespaceURI:s,before:r,after:i}=e;return typeof n=="string"&&typeof t=="string"&&(s===null||typeof s=="string")&&typeof r=="string"&&typeof i=="string"}function we(e){let n=[],t=[],s=!1,r,i=new WeakMap,a=(m,p)=>{for(let c of m){if("selectorText"in c){let u=c,d=i.get(u),b=u.selectorText,o=d?.applied===b?d.authored:b,l=B(o,[],t,p);l!==b&&(u.selectorText=l),l===o?i.delete(u):i.set(u,{authored:o,applied:u.selectorText})}"cssRules"in c&&a(c.cssRules,p)}},f=()=>{if(t.length)for(let m of e.document.styleSheets){let p;try{p=m.cssRules}catch{continue}let c=new Map;for(let u of p){if(!("namespaceURI"in u))continue;let{prefix:d,namespaceURI:b}=u;d&&c.set(d,b||null)}c.size&&a(p,c)}},g={rewrite:(m,p=[])=>{if(typeof m!="string"||!m.includes("#")&&!m.includes("["))return m;let c=B(m,p.length?[...p,...n]:n,t);if(c!==m){if(!r){let u=e.document.createElement("div");r=u.matches.bind(u)}r(m)}return c},refresh(){t=ve(e.document,fe).filter(u=>u.before!==u.after);let m=new Set(t.filter(u=>u.name==="id").map(u=>u.before)),p=new Set;n=[];for(let u of e.document.querySelectorAll("[data-hf-authored-id][id]")){let d=u.getAttribute("data-hf-authored-id");if(!d||d===u.id||p.has(d)||m.has(d))continue;p.add(d);let b=F(d);n.push({id:d,replacement:`:is(#${x(d)}, [data-hf-authored-id="${b}"])`})}if(f(),s||!n.length&&!t.length)return;let c=e.Element.prototype;c.querySelector=new Proxy(c.querySelector,{apply(u,d,b){return Reflect.apply(u,d,[g.rewrite(b[0])])}}),c.querySelectorAll=new Proxy(c.querySelectorAll,{apply(u,d,b){return Reflect.apply(u,d,[g.rewrite(b[0])])}}),s=!0}};e.__hfSvgSelectorAliases=g,g.refresh()}function X(){let e=window;e.__hfSvgSelectorAliases||we(e)}X();})();
+ })();
+  var __hfCompId = "hud";
+  var __hfTimelineCompId = "hud";
+  var __hfErrorLabel = "[HyperFrames] composition script error:";
+  var __hfAuthoredRootId = "root";
+  var __hfCompositionSrc = "compositions/hud.html";
+  var __hfAuthoredRootAttr = "data-hf-authored-id";
+  var __hfEscapeAttr = function(value) {
+    return (value + "").replace(/\\/g, "\\\\").replace(/"/g, "\\\"");
+  };
+  var __hfRootSelector = "[data-composition-id=\"hud\"]" || (__hfCompId
+    ? '[data-composition-id="' + __hfEscapeAttr(__hfCompId) + '"]'
+    : "");
+  var __hfRoot = null;
+  var __hfRootSelectorPattern = "\\[\\s*data-composition-id\\s*=\\s*(?:\"hud\"|'hud')\\s*\\]";
+  var __hfTimelineRootSelectorPattern = "\\[\\s*data-composition-id\\s*=\\s*(?:\"hud\"|'hud')\\s*\\]";
+  var __hfTimingSelectorPattern = "\\s*\\[\\s*data-(?:start|duration)\\s*=\\s*(?:\"[^\"]*\"|'[^']*')\\s*\\]";
+  var __hfAuthoredRootSelector = __hfAuthoredRootId
+    ? "[" + __hfAuthoredRootAttr + '="' + __hfEscapeAttr(__hfAuthoredRootId) + '"]'
+    : "";
+  var __hfAuthoredRootEntries = __hfAuthoredRootSelector
+    ? [{ id: __hfAuthoredRootId, replacement: __hfAuthoredRootSelector }]
+    : [];
+  var __hfRootSelectorText = function() { return __hfRootSelector; };
+  var __hfNormalizeSelector = function(selector) {
+    if (!__hfCompId || typeof selector !== "string") return selector;
+    var normalized = selector
+      .replace(new RegExp(__hfRootSelectorPattern + '(?:' + __hfTimingSelectorPattern + ')+', 'g'), __hfRootSelectorText)
+      .replace(new RegExp('(?:' + __hfTimingSelectorPattern + ')+' + __hfRootSelectorPattern, 'g'), __hfRootSelectorText)
+      .replace(new RegExp(__hfRootSelectorPattern, 'g'), __hfRootSelectorText);
+    if (__hfTimelineCompId !== __hfCompId) {
+      normalized = normalized.replace(new RegExp(__hfTimelineRootSelectorPattern, 'g'), __hfRootSelectorText);
+    }
+    return window.__hfSvgSelectorAliases.rewrite(normalized, __hfAuthoredRootEntries);
+  };
+  var __hfFindRoot = function() {
+    if (!__hfRoot && __hfRootSelector) {
+      __hfRoot = window.document.querySelector(__hfRootSelector);
+    }
+    return __hfRoot;
+  };
+  var __hfContains = function(node) {
+    var root = __hfFindRoot();
+    return !root || node === root || root.contains(node);
+  };
+  var __hfQueryAll = function(selector) {
+    var root = __hfFindRoot();
+    if (!root || typeof selector !== "string") {
+      return window.document.querySelectorAll(selector);
+    }
+    return Array.prototype.filter.call(window.document.querySelectorAll(__hfNormalizeSelector(selector)), function(node) {
+      return __hfContains(node);
+    });
+  };
+  var __hfQueryOne = function(selector) {
+    var matches = __hfQueryAll(selector);
+    return matches[0] || null;
+  };
+  var __hfGetElementById = function(id) {
+    var found = window.document.getElementById(id);
+    if (found && __hfContains(found)) return found;
+    var root = __hfFindRoot();
+    if (!root) return found || null;
+    var idValue = id + "";
+    if (__hfAuthoredRootId && __hfAuthoredRootId === idValue && root.getAttribute && root.getAttribute(__hfAuthoredRootAttr) === idValue) {
+      return root;
+    }
+    if (root.id === idValue) return root;
+    if (typeof root.querySelector !== "function") return null;
+    try {
+      var authoredRootMatch = root.querySelector('[' + __hfAuthoredRootAttr + '="' + __hfEscapeAttr(idValue) + '"]');
+      if (authoredRootMatch) return authoredRootMatch;
+    } catch {}
+    if (typeof CSS !== "undefined" && CSS && typeof CSS.escape === "function") {
+      try {
+        return root.querySelector("#" + CSS.escape(idValue)) || null;
+      } catch {}
+    }
+    try {
+      return root.querySelector('[id="' + __hfEscapeAttr(idValue) + '"]') || null;
+    } catch {}
+    return null;
+  };
+  var __hfScopedDocument = typeof Proxy === "function"
+    ? new Proxy(window.document, {
+        get: function(target, prop, receiver) {
+          if (prop === "querySelector") return __hfQueryOne;
+          if (prop === "querySelectorAll") return __hfQueryAll;
+          if (prop === "getElementById") return __hfGetElementById;
+          var value = Reflect.get(target, prop, target);
+          return typeof value === "function" ? value.bind(target) : value;
+        },
+      })
+    : window.document;
+  var __hfTimelineRegistryProxy = null;
+  var __hfGetTimelineRegistry = function() {
+    window.__timelines = window.__timelines || {};
+    if (!__hfCompId || __hfCompId === __hfTimelineCompId || typeof Proxy !== "function") {
+      return window.__timelines;
+    }
+    if (!__hfTimelineRegistryProxy) {
+      __hfTimelineRegistryProxy = new Proxy(window.__timelines, {
+        get: function(target, prop, receiver) {
+          if (prop !== __hfCompId) {
+            return Reflect.get(target, prop, target);
+          }
+          var runtimeValue = Reflect.get(target, __hfTimelineCompId, target);
+          return runtimeValue === undefined ? Reflect.get(target, prop, target) : runtimeValue;
+        },
+        set: function(target, prop, value, receiver) {
+          if (prop !== __hfCompId) {
+            return Reflect.set(target, prop, value, target);
+          }
+                                                                            
+                                                                              
+                                                                                
+                                                                                 
+          var authoredValue = Reflect.get(target, __hfCompId, target);
+          var ownsAuthored =
+            authoredValue === undefined ||
+            authoredValue === Reflect.get(target, __hfTimelineCompId, target);
+          var runtimeSet = Reflect.set(target, __hfTimelineCompId, value, target);
+          if (!ownsAuthored) return runtimeSet;
+          return Reflect.set(target, __hfCompId, value, target) && runtimeSet;
+        },
+      });
+    }
+    return __hfTimelineRegistryProxy;
+  };
+  var __hfScopedWindow = typeof Proxy === "function"
+    ? new Proxy(window, {
+        get: function(target, prop, receiver) {
+          if (prop === "__timelines") return __hfGetTimelineRegistry();
+                                                                               
+                                                                           
+                                                                         
+                                                                                
+                                                                                
+                                                                          
+                                                                   
+                                                                               
+                                                                       
+          if (prop === "__hyperframes") return __hfScopedHyperframes;
+                                                                             
+                                                                               
+                                                                               
+                                                                     
+                                                                                
+                                                                              
+                                                         
+            
+                                                                             
+                                                                            
+                                                                             
+                                                                 
+          var value = Reflect.get(target, prop, target);
+          return typeof value === "function" && value.prototype === undefined
+            ? value.bind(target)
+            : value;
+        },
+        set: function(target, prop, value, receiver) {
+          if (prop === "__timelines") {
+                                                                        
+                                                                          
+                                                                           
+                                                                             
+            if (value === __hfTimelineRegistryProxy) return true;
+            target.__timelines = value || {};
+            __hfTimelineRegistryProxy = null;
+            return true;
+          }
+          return Reflect.set(target, prop, value, target);
+        },
+      })
+    : window;
+  var __hfResolveGsapTarget = function(target) {
+    if (typeof target !== "string" && !Array.isArray(target)) return target;
+    var resolved = typeof target === "string" ? __hfQueryAll(target) : target.reduce(function(resolved, item) {
+      if (typeof item === "string") {
+        return resolved.concat(Array.prototype.slice.call(__hfQueryAll(item)));
+      }
+      resolved.push(item);
+      return resolved;
+    }, []);
+    if (!resolved.length) {
+                                                                                              
+                                                                                               
+      var originalTarget = String(target);
+      resolved = [];
+      resolved.toString = function() { return originalTarget; };
+    }
+    return resolved;
+  };
+  var __hfScopeTimeline = function(timeline) {
+    if (!timeline || timeline.__hfScopedCompositionRoot === __hfFindRoot()) return timeline;
+    ["to", "from", "fromTo", "set"].forEach(function(method) {
+      var original = timeline[method];
+      if (typeof original !== "function") return;
+      timeline[method] = function(target) {
+        var args = Array.prototype.slice.call(arguments);
+        args[0] = __hfResolveGsapTarget(target);
+        return original.apply(timeline, args);
+      };
+    });
+    try {
+      Object.defineProperty(timeline, "__hfScopedCompositionRoot", {
+        value: __hfFindRoot(),
+        configurable: true,
+      });
+    } catch {
+                                                                              
+                                                                           
+                                                                    
+    }
+    return timeline;
+  };
+  var __hfBaseGsap = typeof gsap === "undefined" ? window.gsap : gsap;
+  var __hfScopedGsap = !__hfBaseGsap || typeof Proxy !== "function"
+    ? __hfBaseGsap
+    : new Proxy(__hfBaseGsap, {
+        get: function(target, prop, receiver) {
+          if (prop === "timeline") {
+            return function() {
+              return __hfScopeTimeline(target.timeline.apply(target, arguments));
+            };
+          }
+          if (prop === "to" || prop === "from" || prop === "fromTo" || prop === "set") {
+            return function(firstArg) {
+              var args = Array.prototype.slice.call(arguments);
+              args[0] = __hfResolveGsapTarget(firstArg);
+              return target[prop].apply(target, args);
+            };
+          }
+          if (prop === "utils" && target.utils && typeof Proxy === "function") {
+            return new Proxy(target.utils, {
+              get: function(utilsTarget, utilsProp, utilsReceiver) {
+                if (utilsProp === "toArray") {
+                  return function(firstArg) {
+                    var args = Array.prototype.slice.call(arguments);
+                    args[0] = __hfResolveGsapTarget(firstArg);
+                    return utilsTarget.toArray.apply(utilsTarget, args);
+                  };
+                }
+                if (utilsProp === "selector") {
+                  return function(base) {
+                    var baseEl = typeof base === "string" ? __hfQueryOne(base) : base;
+                    var root = baseEl || __hfFindRoot();
+                    return function(selector) {
+                      if (!root || typeof selector !== "string") return [];
+                      return Array.prototype.filter.call(
+                        window.document.querySelectorAll(__hfNormalizeSelector(selector)),
+                        function(node) {
+                          return node === root || (typeof root.contains === "function" && root.contains(node));
+                        },
+                      );
+                    };
+                  };
+                }
+                var value = Reflect.get(utilsTarget, utilsProp, utilsTarget);
+                return typeof value === "function" ? value.bind(utilsTarget) : value;
+              },
+            });
+          }
+          var value = Reflect.get(target, prop, target);
+          return typeof value === "function" ? value.bind(target) : value;
+        },
+      });
+  var __hfBaseHyperframes = window.__hyperframes;
+  var __hfScopedHyperframes = !__hfBaseHyperframes
+    ? __hfBaseHyperframes
+    : Object.assign({}, __hfBaseHyperframes, {
+        assetUrl: function(path) {
+          var page = window.document.baseURI;
+          return new URL(path, __hfCompositionSrc ? new URL(__hfCompositionSrc, page) : page).href;
+        },
+        getVariables: function() {
+          var byComp = window.__hfVariablesByComp;
+          var scoped = byComp && __hfTimelineCompId ? byComp[__hfTimelineCompId] : null;
+          return scoped ? Object.assign({}, scoped) : {};
+        },
+      });
+  var __hfRun = function() {
+    var report = window.__hfScriptState;
+    if (typeof report === "function") report("start", __hfCompositionSrc || "index.html");
+    try {
+      (function(document, gsap, window, __hyperframes) {
+                     
+
+                                                                 
+    const tl = gsap.timeline({ paused: true });
+    const ease = "power2.out";
+
+                                     
+    tl.fromTo("#hud-stage", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "sine.inOut" }, 0);
+    tl.fromTo("#hud-view", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.8, ease }, 0.15);
+    tl.fromTo("#hud-kicker", { opacity: 0 }, { opacity: 1, duration: 0.6, ease }, 0.4);
+    tl.fromTo("#hud-clip-tag", { opacity: 0 }, { opacity: 1, duration: 0.6, ease }, 0.6);
+
+                                                   
+    tl.to("#hud-ring-speaker", { opacity: 1, duration: 0.4, ease }, 1.3);
+    tl.to("#hud-ring-speaker", { opacity: 0, duration: 0.5, ease: "sine.in" }, 4.4);
+                                                       
+    tl.fromTo("#hud-cap1", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease }, 2.9);
+    tl.to("#hud-cap1", { opacity: 0, duration: 0.4 }, 6.0);
+
+                       
+    tl.to("#hud-ring-battery", { opacity: 1, duration: 0.4, ease }, 4.75);
+    tl.to("#hud-ring-battery", { opacity: 0.35, duration: 0.5 }, 6.0);
+                                
+    tl.to("#hud-ring-status", { opacity: 1, duration: 0.4, ease }, 5.85);
+    tl.to("#hud-ring-status", { opacity: 0.35, duration: 0.5 }, 7.0);
+    tl.fromTo("#hud-cap2", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease }, 6.4);
+    tl.to("#hud-cap2", { opacity: 0, duration: 0.4 }, 10.0);
+                                          
+    tl.to("#hud-ring-feed", { opacity: 1, duration: 0.4, ease }, 6.95);
+
+                                                                                             
+    tl.to(["#hud-ring-battery", "#hud-ring-status"], { opacity: 0, duration: 0.6 }, 9.6);
+                      
+    tl.to("#hud-ring-icons", { opacity: 0.9, duration: 0.5, ease }, 10.4);
+    tl.fromTo("#hud-cap3", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease }, 10.4);
+
+                                              
+    tl.fromTo("#hud-img", { scale: 1 }, { scale: 1.02, duration: 14.7, ease: "none" }, 0);
+
+    window.__timelines["hud"] = tl;
+  
+                   
+      }).call(window, __hfScopedDocument, __hfScopedGsap, __hfScopedWindow, __hfScopedHyperframes);
+    } catch (_err) {
+      console.error(__hfErrorLabel, __hfCompId, _err);
+    } finally {
+      if (typeof report === "function") report("finish", __hfCompositionSrc || "index.html");
+    }
+  };
+                                                                                                   
+                                                                                                         
+  var __hfRecordAnimations = function(run) {
+    if (window.__hfSceneAnimations === undefined) {
+      window.__hfSceneAnimations = window.document.querySelector("meta[name=\"hf-scene-parts\"]")
+        ? {}
+        : null;
+    }
+    var byComp = window.__hfSceneAnimations;
+    var globalTimeline = __hfBaseGsap && __hfBaseGsap.globalTimeline;
+    if (!byComp || !globalTimeline || !__hfTimelineCompId) return run();
+    var before = globalTimeline.getChildren(false);
+                                                                                        
+    var autoRemove = globalTimeline.autoRemoveChildren;
+    globalTimeline.autoRemoveChildren = false;
+    run();
+    globalTimeline.autoRemoveChildren = autoRemove;
+    var recorded = (byComp[__hfTimelineCompId] = byComp[__hfTimelineCompId] || []);
+    globalTimeline.getChildren(false).forEach(function(animation) {
+      if (before.indexOf(animation) >= 0) return;
+      recorded.push(animation);
+                                                                                                                    
+      if (autoRemove && !animation.getChildren && animation.totalProgress() === 1) globalTimeline.remove(animation);
+    });
+  };
+  __hfFindRoot();
+  __hfRecordAnimations(__hfRun);
+})();</script><script type="text/hf-after-fonts" data-hf-scene="endcard">(function(){
+  (function(){ "use strict";(()=>{function q(e){return e?/[\w-]/.test(e)||e.charCodeAt(0)>=128:!1}function L(e){return e===" "||e==="	"||e===`
+`||e==="\r"||e==="\f"}var Y=/^[0-9a-fA-F]{1,6}/;function Z(e){let n=e>=55296&&e<=57343;return e===0||e>1114111||n?65533:e}function K(e,n){return e[n]==="\r"&&e[n+1]===`
+`?n+2:L(e[n])?n+1:n}function T(e,n){let t=e[n+1];if(t===void 0||/[\n\r\f]/.test(t))return null;let s=Y.exec(e.slice(n+1,n+7));if(!s)return{value:t,end:n+2};let r=Z(Number.parseInt(s[0],16));return{value:String.fromCodePoint(r),end:K(e,n+1+s[0].length)}}function ee(e,n){let t=r=>q(r)&&!/[0-9-]/.test(r),s=r=>e[r]==="\\"&&T(e,r)!==null;return e[n]==="-"?e[n+1]==="-"||t(e[n+1])||s(n+1):t(e[n])||s(n)}function C(e,n){let t=n;for(;e.startsWith("/*",t);){let s=e.indexOf("*/",t+2);t=s<0?e.length:s+2}return t}function I(e,n){let t=C(e,n);for(;L(e[t]);)t=C(e,t+1);return t}function y(e,n){if(!ee(e,n))return null;let t=n,s="";for(;t<e.length;){let r=e[t];if(r==="\\"){let i=T(e,t);if(!i)break;s+=i.value,t=i.end;continue}if(!q(r))break;s+=r,t+=1}return t===n?null:{value:s,end:t}}var $=45;function O(e){return e>=48&&e<=57}function ne(e){return e>=128||e===$||e===95||O(e)||e>=65&&e<=90||e>=97&&e<=122}function te(e,n){let t=e.charCodeAt(n);return t>=1&&t<=31||t===127?!0:O(t)?n===0||n===1&&e.charCodeAt(0)===$:!1}function x(e){let n="";for(let t=0;t<e.length;t+=1){let s=e.charCodeAt(t),r=e[t];s===0?n+="\uFFFD":te(e,t)?n+=`\\${s.toString(16)} `:t===0&&e.length===1&&s===$?n+=`\\${r}`:ne(s)?n+=r:n+=`\\${r}`}return n}var A=-1,R=-2,M=/\\(?:[0-9a-fA-F]{1,6}(?:\r\n|[ \t\r\n\f])?|[\s\S])/y;function H(e){let n=e.length,t=new Int32Array(n+2).fill(A);for(let o=n-2;o>=0;o-=1)t[o]=e[o]==="*"&&e[o+1]==="/"?o:t[o+1];let s=o=>{let l=t[o+2];return l===A?A:l+2},r=(o,l,S)=>{let W=[],h=l,k;for(;;){if(h>=n){k=A;break}if(o[h]!==R){k=o[h];break}W.push(h);let w=S(h);if(typeof w!="number"){k=w[0];break}h=w}for(let w of W)o[w]=k;return k},i={'"':new Int32Array(n).fill(R),"'":new Int32Array(n).fill(R)},a=(o,l)=>r(i[o],l,S=>e[S]===o?[S]:e[S]==="\\"?S+1<n?S+2:[A]:S+1),f=o=>{let l=a(e[o],o+1);return l===A?A:l+1},g=o=>{let l=e[o];return l==="/"&&e[o+1]==="*"?s(o):l==='"'||l==="'"?f(o):l!=="\\"?o+1:o+1<n?o+2:A},m=new Int32Array(n).fill(R),p=o=>r(m,o,l=>{if(e[l]==="]")return[l];let S=g(l);return S===A?[A]:S}),c=o=>(M.lastIndex=o,M.test(e)?M.lastIndex:A),u=o=>{let l=p(o+1);return l===A?A:l+1},d=o=>{let l=e[o];return l==="/"?e[o+1]==="*"?s(o):A:l==="\\"?c(o):l==='"'||l==="'"?f(o):l==="["?u(o):A},b=[];for(let o=0;o<n;){let l=d(o);l===A?o+=1:(b.push([o,l]),o=l)}return b}function U(e){let n=new Array(e.length).fill(!0);for(let[t,s]of H(e))n.fill(!1,t,s);return n}function j(e){let n=[];if(!e.includes("#"))return n;let t=U(e);for(let s=0;s<e.length;s+=1){if(!t[s]||e[s]!=="#")continue;let r=y(e,s+1);r&&(n.push(r.value),s=r.end-1)}return n}function V(e,n,t){if(n.length===0||!e.includes("#"))return e;let s=new Set(n),r=U(e),i="",a=0;for(;a<e.length;){let f=r[a]&&e[a]==="#"?y(e,a+1):null;f&&s.has(f.value)?(i+=t(f.value,e.slice(a,f.end)),a=f.end):(i+=e[a],a+=1)}return i}function re(e){let n="";for(let t=0;t<e.length;t+=1){if(e[t]==="\\"){let s=e[t+1];if(s!==void 0&&/[\n\r\f]/.test(s)){t=K(e,t+1)-1;continue}let r=T(e,t);if(r){n+=r.value,t=r.end-1;continue}}n+=e[t]}return n}function F(e){return Array.from(e,n=>{let t=n.charCodeAt(0);return t===0?"\uFFFD":t<32||t===127||n==="<"?`\\${t.toString(16)} `:n==='"'||n==="\\"?`\\${n}`:n}).join("")}function se(e,n){return e?{kind:"any"}:n===void 0?{kind:"none"}:{kind:"named",prefix:n}}function ie(e,n){return e[n]==="|"&&e[n+1]!=="="}function oe(e,n){let t=e[n]==="*",s=t?{value:"*",end:n+1}:y(e,n),r=C(e,s?.end??n);if(!ie(e,r))return t?null:s?{token:s,namespace:{kind:"none"}}:null;let i=y(e,C(e,r+1));return i?{token:i,namespace:se(t,s?.value)}:null}function ae(e){if(e[0]!=="[")return null;let n=I(e,1),t=oe(e,n);if(!t)return null;let{token:s,namespace:r}=t;return{name:s.value,rawName:e.slice(n,s.end),namespace:r,end:s.end}}function ue(e,n){let t=/^(?:"((?:\\[\s\S]|[^"\\])*)"|'((?:\\[\s\S]|[^'\\])*)')/.exec(e.slice(n));return t?{value:re(t[1]??t[2]),end:n+t[0].length}:y(e,n)}function le(e,n){let t=I(e,n),s=y(e,t);if(s){if(!/^[is]$/i.test(s.value))return null;t=I(e,s.end)}return e[t]!=="]"||t!==e.length-1?null:{flag:s?.value}}function z(e){let n=ae(e);if(!n)return null;let t=I(e,n.end),r=["=","~=","|=","^=","$=","*="].find(f=>e.startsWith(f,t));if(!r)return null;let i=ue(e,I(e,t+r.length));if(!i)return null;let a=le(e,i.end);return a?{name:n.name,rawName:n.rawName,namespace:n.namespace,operator:r,value:i.value,flag:a.flag}:null}function _(e,n){let t="",s=0;for(let[r,i]of H(e))e[r]==="["&&(t+=e.slice(s,r)+n(e.slice(r,i)),s=i);return t+e.slice(s)}var fe="data-hf-svg-reference-aliases",v=e=>e.replace(/[A-Z]/g,n=>n.toLowerCase()),G=(e,n)=>JSON.stringify([v(e),n]),D=new WeakMap;function P(e,n,t){let s=e.get(n);s||e.set(n,s={all:[],lookups:new Map}),s.all.push(t)}function de(e,n){let{namespaceURI:t}=n;t===null&&P(e.unprefixed,v(n.name),n),P(e.anyNamespace,v(n.localName),n),P(e.inNamespace,G(n.localName,t),n)}function ge(e){let n=D.get(e);if(n)return n;n={everyRecordedId:new Set,renamedIdAlternatives:new Map,unprefixed:new Map,anyNamespace:new Map,inNamespace:new Map};let t=new Map,s=new Set;for(let r of e){if(r.name==="id"&&n.everyRecordedId.add(r.before),r.before===r.after)continue;let i=JSON.stringify([r.name,r.localName,r.namespaceURI,r.before,r.after]);if(s.has(i)||(s.add(i),de(n,r),r.name!=="id"))continue;let a=t.get(r.before);a||t.set(r.before,a=new Set([`#${x(r.before)}`])),a.add(`#${x(r.after)}`)}for(let[r,i]of t)n.renamedIdAlternatives.set(r,`:is(${[...i].join(", ")})`);return D.set(e,n),n}var me=e=>e,J=e=>e.split("").reverse().join(""),pe=/[ \t\r\n\f]+/;function Q(e,n,t){let s=e.lookups.get(n);if(s)return s;let r=e.all.map((i,a)=>[t(i.before),a]);return r.sort(([i],[a])=>i<a?-1:i>a?1:0),s={keys:r.map(([i])=>i),at:r.map(([,i])=>i)},e.lookups.set(n,s),s}function N({keys:e,at:n},t,s=!1){let r=0;for(let a=e.length;r<a;){let f=r+a>>>1;e[f]<t?r=f+1:a=f}let i=[];for(let a=r;a<e.length&&(s?e[a]===t:e[a].startsWith(t));a++)i.push(n[a]);return i}function be(e,n,t,s){let r=e.lookups.get(n);if(!r){r=new Map;for(let[i,a]of e.all.entries())for(let f of new Set(t(a.before).split(pe))){let g=r.get(f);g?g.push(i):r.set(f,[i])}e.lookups.set(n,r)}return r.get(s)??[]}var E=({entry:e,fold:n,id:t})=>Q(e,t("^="),n),Ae={"=":e=>N(E(e),e.value,!0),"^=":e=>N(E(e),e.value),"$=":({entry:e,value:n,fold:t,id:s})=>N(Q(e,s("$="),r=>J(t(r))),J(n)),"|=":e=>[...N(E(e),e.value,!0),...N(E(e),`${e.value}-`)],"~=":({entry:e,value:n,fold:t,id:s})=>be(e,s("~="),t,n),"*=":({entry:e,value:n,fold:t,chargeScan:s})=>e.all.flatMap((r,i)=>(s?.(r.before.length),t(r.before).includes(n)?[i]:[]))};function Se(e,{operator:n,value:t,flag:s},r){if(!t&&n!=="="&&n!=="|=")return[];let i=s?.toLowerCase()==="i",a=i?v:me,f=g=>i?`${g} i`:g;return Ae[n]({entry:e,value:a(t),fold:a,id:f,chargeScan:r})}function he(e,{name:n,namespace:t},s){if(t.kind==="none")return e.unprefixed.get(v(n));if(t.kind==="any")return e.anyNamespace.get(v(n));let r=s.get(t.prefix);return r===void 0?void 0:e.inNamespace.get(G(n,r))}function ye(e,n,t,s){let r=he(e,n,t);return r?Se(r,n,s).sort((i,a)=>i-a).map(i=>r.all[i]):[]}function B(e,n,t,s,r,i){let a=ge(t),f=c=>{let u=z(c);if(!u||u.namespace.kind==="named"!=(s!==void 0))return c;let{rawName:d,flag:b}=u,o=new Set([c]);for(let l of ye(a,u,s,i)){let S=`[${d}="${F(l.after)}"${b?` ${b}`:""}]`;o.has(S)||(r?.(S.length+(o.size===1?7:2)),o.add(S))}return o.size===1?c:`:is(${[...o].join(", ")})`};if(s)return _(e,f);let g=new Map(n.map(({id:c,replacement:u})=>[c,u])),m=j(e).filter(c=>g.has(c)||a.renamedIdAlternatives.has(c)),p=V(e,m,(c,u)=>{let d=g.get(c)??a.renamedIdAlternatives.get(c);return r?.(d.length-u.length),d});return _(p,f)}function ve(e,n,t=!0){let s=[],i=(t?[...e.querySelectorAll(`[${n}]`)]:[]).map(f=>f.getAttribute(n)),a=e.getAttribute?.(n);a&&i.unshift(a);for(let f of i){let g;try{g=JSON.parse(f)}catch{continue}if(!Array.isArray(g))continue;let m=g;for(let p of m){if(!ke(p))continue;let{name:c,localName:u,namespaceURI:d,before:b,after:o}=p;s.push({name:c,localName:u,namespaceURI:d,before:b,after:o})}}return s}function ke(e){if(!e||typeof e!="object")return!1;let{name:n,localName:t,namespaceURI:s,before:r,after:i}=e;return typeof n=="string"&&typeof t=="string"&&(s===null||typeof s=="string")&&typeof r=="string"&&typeof i=="string"}function we(e){let n=[],t=[],s=!1,r,i=new WeakMap,a=(m,p)=>{for(let c of m){if("selectorText"in c){let u=c,d=i.get(u),b=u.selectorText,o=d?.applied===b?d.authored:b,l=B(o,[],t,p);l!==b&&(u.selectorText=l),l===o?i.delete(u):i.set(u,{authored:o,applied:u.selectorText})}"cssRules"in c&&a(c.cssRules,p)}},f=()=>{if(t.length)for(let m of e.document.styleSheets){let p;try{p=m.cssRules}catch{continue}let c=new Map;for(let u of p){if(!("namespaceURI"in u))continue;let{prefix:d,namespaceURI:b}=u;d&&c.set(d,b||null)}c.size&&a(p,c)}},g={rewrite:(m,p=[])=>{if(typeof m!="string"||!m.includes("#")&&!m.includes("["))return m;let c=B(m,p.length?[...p,...n]:n,t);if(c!==m){if(!r){let u=e.document.createElement("div");r=u.matches.bind(u)}r(m)}return c},refresh(){t=ve(e.document,fe).filter(u=>u.before!==u.after);let m=new Set(t.filter(u=>u.name==="id").map(u=>u.before)),p=new Set;n=[];for(let u of e.document.querySelectorAll("[data-hf-authored-id][id]")){let d=u.getAttribute("data-hf-authored-id");if(!d||d===u.id||p.has(d)||m.has(d))continue;p.add(d);let b=F(d);n.push({id:d,replacement:`:is(#${x(d)}, [data-hf-authored-id="${b}"])`})}if(f(),s||!n.length&&!t.length)return;let c=e.Element.prototype;c.querySelector=new Proxy(c.querySelector,{apply(u,d,b){return Reflect.apply(u,d,[g.rewrite(b[0])])}}),c.querySelectorAll=new Proxy(c.querySelectorAll,{apply(u,d,b){return Reflect.apply(u,d,[g.rewrite(b[0])])}}),s=!0}};e.__hfSvgSelectorAliases=g,g.refresh()}function X(){let e=window;e.__hfSvgSelectorAliases||we(e)}X();})();
+ })();
+  var __hfCompId = "endcard";
+  var __hfTimelineCompId = "endcard";
+  var __hfErrorLabel = "[HyperFrames] composition script error:";
+  var __hfAuthoredRootId = "root";
+  var __hfCompositionSrc = "compositions/endcard.html";
+  var __hfAuthoredRootAttr = "data-hf-authored-id";
+  var __hfEscapeAttr = function(value) {
+    return (value + "").replace(/\\/g, "\\\\").replace(/"/g, "\\\"");
+  };
+  var __hfRootSelector = "[data-composition-id=\"endcard\"]" || (__hfCompId
+    ? '[data-composition-id="' + __hfEscapeAttr(__hfCompId) + '"]'
+    : "");
+  var __hfRoot = null;
+  var __hfRootSelectorPattern = "\\[\\s*data-composition-id\\s*=\\s*(?:\"endcard\"|'endcard')\\s*\\]";
+  var __hfTimelineRootSelectorPattern = "\\[\\s*data-composition-id\\s*=\\s*(?:\"endcard\"|'endcard')\\s*\\]";
+  var __hfTimingSelectorPattern = "\\s*\\[\\s*data-(?:start|duration)\\s*=\\s*(?:\"[^\"]*\"|'[^']*')\\s*\\]";
+  var __hfAuthoredRootSelector = __hfAuthoredRootId
+    ? "[" + __hfAuthoredRootAttr + '="' + __hfEscapeAttr(__hfAuthoredRootId) + '"]'
+    : "";
+  var __hfAuthoredRootEntries = __hfAuthoredRootSelector
+    ? [{ id: __hfAuthoredRootId, replacement: __hfAuthoredRootSelector }]
+    : [];
+  var __hfRootSelectorText = function() { return __hfRootSelector; };
+  var __hfNormalizeSelector = function(selector) {
+    if (!__hfCompId || typeof selector !== "string") return selector;
+    var normalized = selector
+      .replace(new RegExp(__hfRootSelectorPattern + '(?:' + __hfTimingSelectorPattern + ')+', 'g'), __hfRootSelectorText)
+      .replace(new RegExp('(?:' + __hfTimingSelectorPattern + ')+' + __hfRootSelectorPattern, 'g'), __hfRootSelectorText)
+      .replace(new RegExp(__hfRootSelectorPattern, 'g'), __hfRootSelectorText);
+    if (__hfTimelineCompId !== __hfCompId) {
+      normalized = normalized.replace(new RegExp(__hfTimelineRootSelectorPattern, 'g'), __hfRootSelectorText);
+    }
+    return window.__hfSvgSelectorAliases.rewrite(normalized, __hfAuthoredRootEntries);
+  };
+  var __hfFindRoot = function() {
+    if (!__hfRoot && __hfRootSelector) {
+      __hfRoot = window.document.querySelector(__hfRootSelector);
+    }
+    return __hfRoot;
+  };
+  var __hfContains = function(node) {
+    var root = __hfFindRoot();
+    return !root || node === root || root.contains(node);
+  };
+  var __hfQueryAll = function(selector) {
+    var root = __hfFindRoot();
+    if (!root || typeof selector !== "string") {
+      return window.document.querySelectorAll(selector);
+    }
+    return Array.prototype.filter.call(window.document.querySelectorAll(__hfNormalizeSelector(selector)), function(node) {
+      return __hfContains(node);
+    });
+  };
+  var __hfQueryOne = function(selector) {
+    var matches = __hfQueryAll(selector);
+    return matches[0] || null;
+  };
+  var __hfGetElementById = function(id) {
+    var found = window.document.getElementById(id);
+    if (found && __hfContains(found)) return found;
+    var root = __hfFindRoot();
+    if (!root) return found || null;
+    var idValue = id + "";
+    if (__hfAuthoredRootId && __hfAuthoredRootId === idValue && root.getAttribute && root.getAttribute(__hfAuthoredRootAttr) === idValue) {
+      return root;
+    }
+    if (root.id === idValue) return root;
+    if (typeof root.querySelector !== "function") return null;
+    try {
+      var authoredRootMatch = root.querySelector('[' + __hfAuthoredRootAttr + '="' + __hfEscapeAttr(idValue) + '"]');
+      if (authoredRootMatch) return authoredRootMatch;
+    } catch {}
+    if (typeof CSS !== "undefined" && CSS && typeof CSS.escape === "function") {
+      try {
+        return root.querySelector("#" + CSS.escape(idValue)) || null;
+      } catch {}
+    }
+    try {
+      return root.querySelector('[id="' + __hfEscapeAttr(idValue) + '"]') || null;
+    } catch {}
+    return null;
+  };
+  var __hfScopedDocument = typeof Proxy === "function"
+    ? new Proxy(window.document, {
+        get: function(target, prop, receiver) {
+          if (prop === "querySelector") return __hfQueryOne;
+          if (prop === "querySelectorAll") return __hfQueryAll;
+          if (prop === "getElementById") return __hfGetElementById;
+          var value = Reflect.get(target, prop, target);
+          return typeof value === "function" ? value.bind(target) : value;
+        },
+      })
+    : window.document;
+  var __hfTimelineRegistryProxy = null;
+  var __hfGetTimelineRegistry = function() {
+    window.__timelines = window.__timelines || {};
+    if (!__hfCompId || __hfCompId === __hfTimelineCompId || typeof Proxy !== "function") {
+      return window.__timelines;
+    }
+    if (!__hfTimelineRegistryProxy) {
+      __hfTimelineRegistryProxy = new Proxy(window.__timelines, {
+        get: function(target, prop, receiver) {
+          if (prop !== __hfCompId) {
+            return Reflect.get(target, prop, target);
+          }
+          var runtimeValue = Reflect.get(target, __hfTimelineCompId, target);
+          return runtimeValue === undefined ? Reflect.get(target, prop, target) : runtimeValue;
+        },
+        set: function(target, prop, value, receiver) {
+          if (prop !== __hfCompId) {
+            return Reflect.set(target, prop, value, target);
+          }
+                                                                            
+                                                                              
+                                                                                
+                                                                                 
+          var authoredValue = Reflect.get(target, __hfCompId, target);
+          var ownsAuthored =
+            authoredValue === undefined ||
+            authoredValue === Reflect.get(target, __hfTimelineCompId, target);
+          var runtimeSet = Reflect.set(target, __hfTimelineCompId, value, target);
+          if (!ownsAuthored) return runtimeSet;
+          return Reflect.set(target, __hfCompId, value, target) && runtimeSet;
+        },
+      });
+    }
+    return __hfTimelineRegistryProxy;
+  };
+  var __hfScopedWindow = typeof Proxy === "function"
+    ? new Proxy(window, {
+        get: function(target, prop, receiver) {
+          if (prop === "__timelines") return __hfGetTimelineRegistry();
+                                                                               
+                                                                           
+                                                                         
+                                                                                
+                                                                                
+                                                                          
+                                                                   
+                                                                               
+                                                                       
+          if (prop === "__hyperframes") return __hfScopedHyperframes;
+                                                                             
+                                                                               
+                                                                               
+                                                                     
+                                                                                
+                                                                              
+                                                         
+            
+                                                                             
+                                                                            
+                                                                             
+                                                                 
+          var value = Reflect.get(target, prop, target);
+          return typeof value === "function" && value.prototype === undefined
+            ? value.bind(target)
+            : value;
+        },
+        set: function(target, prop, value, receiver) {
+          if (prop === "__timelines") {
+                                                                        
+                                                                          
+                                                                           
+                                                                             
+            if (value === __hfTimelineRegistryProxy) return true;
+            target.__timelines = value || {};
+            __hfTimelineRegistryProxy = null;
+            return true;
+          }
+          return Reflect.set(target, prop, value, target);
+        },
+      })
+    : window;
+  var __hfResolveGsapTarget = function(target) {
+    if (typeof target !== "string" && !Array.isArray(target)) return target;
+    var resolved = typeof target === "string" ? __hfQueryAll(target) : target.reduce(function(resolved, item) {
+      if (typeof item === "string") {
+        return resolved.concat(Array.prototype.slice.call(__hfQueryAll(item)));
+      }
+      resolved.push(item);
+      return resolved;
+    }, []);
+    if (!resolved.length) {
+                                                                                              
+                                                                                               
+      var originalTarget = String(target);
+      resolved = [];
+      resolved.toString = function() { return originalTarget; };
+    }
+    return resolved;
+  };
+  var __hfScopeTimeline = function(timeline) {
+    if (!timeline || timeline.__hfScopedCompositionRoot === __hfFindRoot()) return timeline;
+    ["to", "from", "fromTo", "set"].forEach(function(method) {
+      var original = timeline[method];
+      if (typeof original !== "function") return;
+      timeline[method] = function(target) {
+        var args = Array.prototype.slice.call(arguments);
+        args[0] = __hfResolveGsapTarget(target);
+        return original.apply(timeline, args);
+      };
+    });
+    try {
+      Object.defineProperty(timeline, "__hfScopedCompositionRoot", {
+        value: __hfFindRoot(),
+        configurable: true,
+      });
+    } catch {
+                                                                              
+                                                                           
+                                                                    
+    }
+    return timeline;
+  };
+  var __hfBaseGsap = typeof gsap === "undefined" ? window.gsap : gsap;
+  var __hfScopedGsap = !__hfBaseGsap || typeof Proxy !== "function"
+    ? __hfBaseGsap
+    : new Proxy(__hfBaseGsap, {
+        get: function(target, prop, receiver) {
+          if (prop === "timeline") {
+            return function() {
+              return __hfScopeTimeline(target.timeline.apply(target, arguments));
+            };
+          }
+          if (prop === "to" || prop === "from" || prop === "fromTo" || prop === "set") {
+            return function(firstArg) {
+              var args = Array.prototype.slice.call(arguments);
+              args[0] = __hfResolveGsapTarget(firstArg);
+              return target[prop].apply(target, args);
+            };
+          }
+          if (prop === "utils" && target.utils && typeof Proxy === "function") {
+            return new Proxy(target.utils, {
+              get: function(utilsTarget, utilsProp, utilsReceiver) {
+                if (utilsProp === "toArray") {
+                  return function(firstArg) {
+                    var args = Array.prototype.slice.call(arguments);
+                    args[0] = __hfResolveGsapTarget(firstArg);
+                    return utilsTarget.toArray.apply(utilsTarget, args);
+                  };
+                }
+                if (utilsProp === "selector") {
+                  return function(base) {
+                    var baseEl = typeof base === "string" ? __hfQueryOne(base) : base;
+                    var root = baseEl || __hfFindRoot();
+                    return function(selector) {
+                      if (!root || typeof selector !== "string") return [];
+                      return Array.prototype.filter.call(
+                        window.document.querySelectorAll(__hfNormalizeSelector(selector)),
+                        function(node) {
+                          return node === root || (typeof root.contains === "function" && root.contains(node));
+                        },
+                      );
+                    };
+                  };
+                }
+                var value = Reflect.get(utilsTarget, utilsProp, utilsTarget);
+                return typeof value === "function" ? value.bind(utilsTarget) : value;
+              },
+            });
+          }
+          var value = Reflect.get(target, prop, target);
+          return typeof value === "function" ? value.bind(target) : value;
+        },
+      });
+  var __hfBaseHyperframes = window.__hyperframes;
+  var __hfScopedHyperframes = !__hfBaseHyperframes
+    ? __hfBaseHyperframes
+    : Object.assign({}, __hfBaseHyperframes, {
+        assetUrl: function(path) {
+          var page = window.document.baseURI;
+          return new URL(path, __hfCompositionSrc ? new URL(__hfCompositionSrc, page) : page).href;
+        },
+        getVariables: function() {
+          var byComp = window.__hfVariablesByComp;
+          var scoped = byComp && __hfTimelineCompId ? byComp[__hfTimelineCompId] : null;
+          return scoped ? Object.assign({}, scoped) : {};
+        },
+      });
+  var __hfRun = function() {
+    var report = window.__hfScriptState;
+    if (typeof report === "function") report("start", __hfCompositionSrc || "index.html");
+    try {
+      (function(document, gsap, window, __hyperframes) {
+                     
+
+                                                                                               
+    const tl = gsap.timeline({ paused: true });
+    const ease = "power2.out";
+    tl.fromTo("#end-stage", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "sine.inOut" }, 0);
+    tl.fromTo("#end-title", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.8, ease }, 0.3);
+    tl.fromTo("#end-rule", { opacity: 1, scaleX: 0, transformOrigin: "50% 50%" }, { opacity: 1, scaleX: 1, duration: 0.6, ease: "power2.inOut" }, 1.0);
+    tl.fromTo("#end-sub", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.7, ease }, 1.4);
+    tl.fromTo("#end-names", { opacity: 0 }, { opacity: 1, duration: 0.7, ease }, 2.6);
+    tl.fromTo("#end-stage", { scale: 1 }, { scale: 1.015, duration: 6.384, ease: "none" }, 0);
+    window.__timelines["endcard"] = tl;
+  
+                   
+      }).call(window, __hfScopedDocument, __hfScopedGsap, __hfScopedWindow, __hfScopedHyperframes);
+    } catch (_err) {
+      console.error(__hfErrorLabel, __hfCompId, _err);
+    } finally {
+      if (typeof report === "function") report("finish", __hfCompositionSrc || "index.html");
+    }
+  };
+                                                                                                   
+                                                                                                         
+  var __hfRecordAnimations = function(run) {
+    if (window.__hfSceneAnimations === undefined) {
+      window.__hfSceneAnimations = window.document.querySelector("meta[name=\"hf-scene-parts\"]")
+        ? {}
+        : null;
+    }
+    var byComp = window.__hfSceneAnimations;
+    var globalTimeline = __hfBaseGsap && __hfBaseGsap.globalTimeline;
+    if (!byComp || !globalTimeline || !__hfTimelineCompId) return run();
+    var before = globalTimeline.getChildren(false);
+                                                                                        
+    var autoRemove = globalTimeline.autoRemoveChildren;
+    globalTimeline.autoRemoveChildren = false;
+    run();
+    globalTimeline.autoRemoveChildren = autoRemove;
+    var recorded = (byComp[__hfTimelineCompId] = byComp[__hfTimelineCompId] || []);
+    globalTimeline.getChildren(false).forEach(function(animation) {
+      if (before.indexOf(animation) >= 0) return;
+      recorded.push(animation);
+                                                                                                                    
+      if (autoRemove && !animation.getChildren && animation.totalProgress() === 1) globalTimeline.remove(animation);
+    });
+  };
+  __hfFindRoot();
+  __hfRecordAnimations(__hfRun);
+})();</script></body>
+</html>

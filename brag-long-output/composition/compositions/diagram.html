@@ -1,0 +1,114 @@
+<template>
+  <style>
+    @font-face { font-family: 'Space Grotesk'; font-weight: 300 700; font-style: normal; src: url('assets/fonts/space-grotesk-latin-var.woff2') format('woff2'); }
+    @font-face { font-family: 'Inter'; font-weight: 100 900; font-style: normal; src: url('assets/fonts/inter-latin-var.woff2') format('woff2'); }
+    #root { position: absolute; inset: 0; background: #0f1216; }
+    /* initial hidden state for the progressive reveal */
+    #dg-heading, #dg-card1, #dg-card2, #dg-card3, #dg-arrow1, #dg-arrow2, #dg-loop, #dg-caption,
+    #dg-img1, #dg-name1, #dg-sub1, #dg-img2, #dg-name2, #dg-sub2, #dg-img3, #dg-name3, #dg-sub3 { opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="diagram" data-width="1920" data-height="1080">
+    <!-- Figma export: footage/diagram-html/Main.dc.html — markup and inline styles kept as exported (1920x1080 frame = canvas, placed 1:1, nothing cropped); ids added for the reveals -->
+    <div id="dg-frame" style="width:1920px;height:1080px;box-sizing:border-box;background:#0f1216;color:#f4f5f6;font-family:Inter,sans-serif;display:flex;flex-direction:column;padding:60px 80px">
+      <h1 id="dg-heading" style="font-family:'Space Grotesk',sans-serif;font-weight:700;margin:0;font-size:80px;text-align:center">Hands free. Eyes inside.</h1>
+      <div style="display:flex;align-items:center;margin-top:50px">
+        <div id="dg-card1" style="width:440px;height:600px;box-sizing:border-box;border:4px solid #f4f5f6;border-radius:28px;overflow:hidden;display:flex;flex-direction:column;text-align:center">
+          <img id="dg-img1" src="assets/figma/0016adf47742de34078a32537352ca6e.png" alt="Inspector with hard hat and clipboard" style="width:100%;height:420px;object-fit:cover;object-position:50% 20%">
+          <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:12px 24px">
+            <div id="dg-name1" style="font-family:'Space Grotesk',sans-serif;font-weight:700;margin:0;font-size:48px">Inspector</div>
+            <div id="dg-sub1" style="font-size:28px;line-height:1.3;color:#b8bec6">Has their hands full</div>
+          </div>
+        </div>
+        <div id="dg-arrow1" style="width:220px;display:flex;flex-direction:column;align-items:center;gap:18px">
+          <div id="dg-arrow1-label" style="font-size:30px;font-weight:500;color:#ffb020">Voice</div>
+          <svg id="dg-arrow1-svg" aria-hidden="true" width="180" height="32" viewBox="0 0 180 32" fill="none" stroke="#ffb020" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16h168M156 4l16 12-16 12"></path></svg>
+        </div>
+        <div id="dg-card2" style="width:440px;height:600px;box-sizing:border-box;border:4px solid #ffb020;border-radius:28px;overflow:hidden;display:flex;flex-direction:column;text-align:center">
+          <img id="dg-img2" src="assets/figma/e9c75e96d4194a4bd203591be5dc729b.png" alt="Heracles, a four-legged robot" style="width:100%;height:420px;object-fit:cover;object-position:50% 55%">
+          <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:12px 24px">
+            <div id="dg-name2" style="font-family:'Space Grotesk',sans-serif;font-weight:700;margin:0;font-size:48px">Heracles</div>
+            <div id="dg-sub2" style="font-size:28px;line-height:1.3;color:#b8bec6">Goes where people can’t</div>
+          </div>
+        </div>
+        <div id="dg-arrow2" style="width:220px;display:flex;flex-direction:column;align-items:center;gap:18px">
+          <div id="dg-arrow2-label" style="font-size:30px;font-weight:500;color:#ffb020">Live video</div>
+          <svg id="dg-arrow2-svg" aria-hidden="true" width="180" height="32" viewBox="0 0 180 32" fill="none" stroke="#ffb020" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16h168M156 4l16 12-16 12"></path></svg>
+        </div>
+        <div id="dg-card3" style="width:440px;height:600px;box-sizing:border-box;border:4px solid #5cc8ff;border-radius:28px;overflow:hidden;display:flex;flex-direction:column;text-align:center">
+          <img id="dg-img3" src="assets/figma/216a2bca4a817907b5d2b9953023cd11.png" alt="Person wearing the glasses" style="width:100%;height:420px;object-fit:cover;object-position:50% 40%">
+          <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:12px 24px">
+            <div id="dg-name3" style="font-family:'Space Grotesk',sans-serif;font-weight:700;margin:0;font-size:48px">XREAL glasses</div>
+            <div id="dg-sub3" style="font-size:28px;line-height:1.3;color:#b8bec6">Show the robot’s camera</div>
+          </div>
+        </div>
+      </div>
+      <div id="dg-loop" data-layout-allow-overflow style="margin:0 218px;height:70px;border:solid #5cc8ff;border-width:0 5px 5px 5px;border-radius:0 0 24px 24px;position:relative;top:14px">
+        <svg aria-hidden="true" width="32" height="24" viewBox="0 0 32 24" fill="none" stroke="#5cc8ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:-18px;top:-10px"><path d="M4 18L16 6l12 12"></path></svg>
+      </div>
+      <div id="dg-caption" style="text-align:center;font-size:36px;font-weight:500;color:#5cc8ff;margin-top:36px">The inspector sees what the robot sees</div>
+    </div>
+  </div>
+  <script>
+    // Scene starts at global 4.6 s. All reveal times below are local = VO word time − 4.6.
+    const tl = gsap.timeline({ paused: true });
+    const ease = "power2.out";
+
+    // slow drift over the whole section, kept inside the frame padding (nothing cropped)
+    tl.fromTo("#dg-frame", { scale: 1 }, { scale: 1.012, duration: 45.9, ease: "none" }, 0);
+
+    // 4.9 g "A checklist…" area — Inspector card
+    tl.to("#dg-card1", { opacity: 1, duration: 0.6, ease }, 0.3);
+    tl.to("#dg-img1", { opacity: 1, duration: 0.8, ease }, 0.4);
+    tl.fromTo("#dg-name1", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease }, 1.2);   // 5.8 g
+    tl.fromTo("#dg-sub1", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease }, 1.7);    // 6.3 g "checklist in one"
+
+    // 9.44 g "places they need to check" — the empty slots, faint outlines only
+    tl.to(["#dg-card2", "#dg-card3"], { opacity: 0.18, duration: 1.0, ease: "sine.inOut", stagger: 0.4 }, 4.8);
+
+    // 16.72 g "legged robot" — Heracles card fills
+    tl.to("#dg-card2", { opacity: 1, duration: 0.6, ease }, 12.0);
+    tl.to("#dg-img2", { opacity: 1, duration: 0.8, ease }, 12.1);
+    tl.fromTo("#dg-name2", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease }, 12.7);  // 17.3 g
+    tl.fromTo("#dg-sub2", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease }, 13.2);  // 17.8 g
+
+    // 19.2 g "a normal remote controller takes both hands" — inspector card loses focus a little
+    tl.to("#dg-card1", { opacity: 0.55, duration: 0.8, ease: "sine.inOut" }, 14.8);
+    // 24.3 g "can one person inspect … and direct a robot" — heading, inspector back
+    tl.fromTo("#dg-heading", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.8, ease }, 19.7);
+    tl.to("#dg-card1", { opacity: 1, duration: 0.8, ease: "sine.inOut" }, 19.7);
+
+    // 29.84 g "Heracles" — warm glow on its border
+    tl.fromTo("#dg-card2", { boxShadow: "0 0 0px 0px rgba(255,176,32,0)" }, { boxShadow: "0 0 48px 6px rgba(255,176,32,0.45)", duration: 0.7, ease: "sine.inOut" }, 25.2);
+    tl.to("#dg-card2", { boxShadow: "0 0 0px 0px rgba(255,176,32,0)", duration: 1.6, ease: "sine.inOut" }, 27.0);
+
+    // 32.88 g "XREAL AR glasses" — glasses card fills
+    tl.to("#dg-card3", { opacity: 1, duration: 0.6, ease }, 28.3);
+    tl.to("#dg-img3", { opacity: 1, duration: 0.8, ease }, 28.4);
+    tl.fromTo("#dg-name3", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease }, 29.0);
+    tl.fromTo("#dg-sub3", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease }, 29.5);
+
+    // 34.8 g "Speech is his main input" — Voice arrow draws
+    tl.to("#dg-arrow1", { opacity: 1, duration: 0.01 }, 30.2);
+    tl.fromTo("#dg-arrow1-svg", { clipPath: "inset(-10px 100% -10px -10px)" }, { clipPath: "inset(-10px -10px -10px -10px)", duration: 0.8, ease: "power2.inOut" }, 30.2);
+    tl.fromTo("#dg-arrow1-label", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease }, 30.5);
+
+    // command words: up 37.52 · down 38.48 · forward 39.2 · stop 39.84 — a quiet pulse on the arrow each time (no text)
+    [32.92, 33.88, 34.6, 35.24].forEach((t) => {
+      tl.fromTo("#dg-arrow1-svg", { scale: 1, filter: "drop-shadow(0 0 0px rgba(255,176,32,0))" },
+        { scale: 1.08, filter: "drop-shadow(0 0 10px rgba(255,176,32,0.9))", duration: 0.18, ease: "sine.out", yoyo: true, repeat: 1, immediateRender: false }, t);
+    });
+
+    // 41.92 g "If the site is too loud…" — Live video arrow
+    tl.to("#dg-arrow2", { opacity: 1, duration: 0.01 }, 37.3);
+    tl.fromTo("#dg-arrow2-svg", { clipPath: "inset(-10px 100% -10px -10px)" }, { clipPath: "inset(-10px -10px -10px -10px)", duration: 0.8, ease: "power2.inOut" }, 37.3);
+    tl.fromTo("#dg-arrow2-label", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease }, 37.6);
+
+    // 45.92 g "An open palm…" — return loop draws from the glasses back to the inspector
+    tl.to("#dg-loop", { opacity: 1, duration: 0.01 }, 41.3);
+    tl.fromTo("#dg-loop", { clipPath: "inset(-20px -20px -20px 100%)" }, { clipPath: "inset(-20px -20px -20px -40px)", duration: 1.6, ease: "power1.inOut" }, 41.3);
+    // 47.6 g caption
+    tl.fromTo("#dg-caption", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.7, ease }, 43.0);
+
+    window.__timelines["diagram"] = tl;
+  </script>
+</template>
